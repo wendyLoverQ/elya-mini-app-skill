@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elya.app/schemas/web-pet-presentation.v2.schema.json",
+  "title": "Elya Web Pet Presentation Policy v2",
+  "type": "object",
+  "required": [
+    "viewport",
+    "visualScale"
+  ],
+  "properties": {
+    "viewport": {
+      "type": "object",
+      "required": [
+        "preferredWidth",
+        "preferredHeight",
+        "minWidth",
+        "minHeight",
+        "maxWidth",
+        "maxHeight",
+        "resize",
+        "aspectRatio"
+      ],
+      "properties": {
+        "preferredWidth": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 4096
+        },
+        "preferredHeight": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 4096
+        },
+        "minWidth": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 4096
+        },
+        "minHeight": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 4096
+        },
+        "maxWidth": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 4096
+        },
+        "maxHeight": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 4096
+        },
+        "resize": {
+          "enum": [
+            "none",
+            "horizontal",
+            "vertical",
+            "both"
+          ]
+        },
+        "aspectRatio": {
+          "enum": [
+            "free",
+            "preserve"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "visualScale": {
+      "type": "object",
+      "required": [
+        "owner",
+        "default",
+        "min",
+        "max",
+        "gestures"
+      ],
+      "properties": {
+        "owner": {
+          "enum": [
+            "host",
+            "none"
+          ]
+        },
+        "default": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "min": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "gestures": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "scale-wheel",
+              "scale-hold"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "owner": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "owner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "const": 1
+              },
+              "min": {
+                "const": 1
+              },
+              "max": {
+                "const": 1
+              },
+              "gestures": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "x-elyaProtocolVersion": 2
+}

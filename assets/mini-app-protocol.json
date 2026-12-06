@@ -1,0 +1,595 @@
+{
+  "version": 2,
+  "runtime": "web-embedded-v2",
+  "locales": [
+    "zh-CN",
+    "zh-TW",
+    "en",
+    "es",
+    "ja",
+    "ko",
+    "ru",
+    "de",
+    "fr",
+    "pt-BR",
+    "pl",
+    "tr",
+    "th",
+    "uk"
+  ],
+  "permissions": [
+    {
+      "id": "clipboardWrite",
+      "defaultGranted": false
+    },
+    {
+      "id": "hostActions",
+      "defaultGranted": true
+    },
+    {
+      "id": "hostPlacement",
+      "defaultGranted": true
+    },
+    {
+      "id": "instanceEvents",
+      "defaultGranted": true
+    },
+    {
+      "id": "networkAccess",
+      "defaultGranted": false
+    },
+    {
+      "id": "displayInputControl",
+      "defaultGranted": false
+    }
+  ],
+  "errorCodes": [
+    "WEB_PET_DISPLAY_DENIED",
+    "WEB_PET_DISPLAY_UNAVAILABLE",
+    "WEB_PET_DISPLAY_FAILED",
+    "WEB_PET_DISPLAY_INVALID",
+    "WEB_PET_DISPLAY_TIMEOUT",
+    "WEB_PET_DISPLAY_RATE_LIMIT",
+    "WEB_PET_HANDSHAKE_TIMEOUT",
+    "WEB_PET_PROTOCOL_VERSION_MISMATCH",
+    "WEB_PET_INVALID_PRESENTATION_POLICY",
+    "WEB_PET_INVALID_INTERACTION_SURFACE",
+    "WEB_PET_STORAGE_LIMIT",
+    "WEB_PET_STORAGE_TIMEOUT",
+    "WEB_PET_HOST_MESSAGE_TIMEOUT",
+    "WEB_PET_PERMISSION_DENIED",
+    "WEB_PET_CLIPBOARD_DENIED",
+    "WEB_PET_CLIPBOARD_TIMEOUT",
+    "WEB_PET_RUNTIME_CALLBACK_FAILED",
+    "WEB_PET_RUNTIME_ERROR",
+    "WEB_PET_HOST_ACTION_DENIED",
+    "WEB_PET_HOST_ACTION_TIMEOUT",
+    "WEB_PET_HOST_ACTION_UNKNOWN",
+    "WEB_PET_HOST_ACTION_RATE_LIMIT",
+    "WEB_PET_PLACEMENT_DENIED",
+    "WEB_PET_PLACEMENT_INVALID",
+    "WEB_PET_PLACEMENT_TIMEOUT",
+    "WEB_PET_INSTANCE_EVENT_DENIED",
+    "WEB_PET_INSTANCE_EVENT_TIMEOUT",
+    "WEB_PET_INSTANCE_EVENT_INVALID",
+    "WEB_PET_INSTANCE_EVENT_RATE_LIMIT",
+    "WEB_PET_NETWORK_DENIED",
+    "WEB_PET_NETWORK_INVALID",
+    "WEB_PET_NETWORK_TIMEOUT",
+    "WEB_PET_NETWORK_FAILED",
+    "WEB_PET_NETWORK_RATE_LIMIT"
+  ],
+  "limits": {
+    "interaction": {
+      "maxRegions": 2048,
+      "maxPolygonPoints": 256,
+      "maxCoordinate": 100000
+    },
+    "presentation": {
+      "minDimension": 32,
+      "maxDimension": 4096,
+      "minScale": 0.1,
+      "maxScale": 16
+    },
+    "storage": {
+      "maxPending": 32,
+      "writesPerMinute": 120,
+      "maxKeys": 1000,
+      "maxKeyBytes": 128,
+      "maxValueBytes": 65536,
+      "maxTotalBytes": 1048576,
+      "timeoutMs": 10000
+    },
+    "hostMessage": {
+      "maxTextLength": 500,
+      "minIntervalMs": 2000,
+      "maxPending": 3,
+      "timeoutMs": 30000
+    },
+    "hostAction": {
+      "minIntervalMs": 5000,
+      "timeoutMs": 10000
+    },
+    "clipboard": {
+      "maxTextLength": 10000,
+      "timeoutMs": 10000
+    },
+    "network": {
+      "maxOrigins": 32,
+      "maxOriginLength": 255,
+      "maxUrlLength": 4096,
+      "maxHeaders": 64,
+      "maxHeaderNameLength": 100,
+      "maxHeaderValueLength": 8192,
+      "maxRequestBytes": 1048576,
+      "maxTextResponseBytes": 2097152,
+      "maxBlobResponseBytes": 33554432,
+      "maxPending": 8,
+      "requestsPerMinute": 60,
+      "timeoutMs": 30000,
+      "maxRedirects": 5
+    },
+    "placement": {
+      "maxCoordinate": 1000000,
+      "maxVisibleExtent": 4096,
+      "maxPending": 4,
+      "minDurationMs": 16,
+      "maxDurationMs": 30000,
+      "timeoutMs": 10000,
+      "motionGraceMs": 5000
+    },
+    "instanceEvent": {
+      "maxTypeLength": 100,
+      "maxPayloadBytes": 262144,
+      "eventsPerMinute": 120,
+      "bytesPerMinute": 4194304,
+      "timeoutMs": 10000
+    },
+    "runtime": {
+      "handshakeTimeoutMs": 5000,
+      "disposeGraceMs": 3000
+    }
+  },
+  "api": [
+    {
+      "path": "protocolVersion",
+      "signature": "readonly 2",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "当前协议版本",
+        "en": "Current protocol version"
+      },
+      "group": "runtime",
+      "permission": null
+    },
+    {
+      "path": "presentationState",
+      "signature": "readonly WebPetPresentationState | null",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "当前呈现状态",
+        "en": "Current presentation state"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
+      "path": "storage.get",
+      "signature": "(string) => Promise<unknown>",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "读取 JSON 值，key 不存在返回 undefined",
+        "en": "Read JSON value; returns undefined if key does not exist"
+      },
+      "group": "storage",
+      "permission": null
+    },
+    {
+      "path": "storage.set",
+      "signature": "(string, unknown) => Promise<void>",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "写入 JSON 值",
+        "en": "Write JSON value"
+      },
+      "group": "storage",
+      "permission": null
+    },
+    {
+      "path": "storage.delete",
+      "signature": "(string) => Promise<void>",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "删除 key",
+        "en": "Delete key"
+      },
+      "group": "storage",
+      "permission": null
+    },
+    {
+      "path": "storage.clear",
+      "signature": "() => Promise<void>",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "清空当前作用域",
+        "en": "Clear current scope"
+      },
+      "group": "storage",
+      "permission": null
+    },
+    {
+      "path": "storage.keys",
+      "signature": "() => Promise<string[]>",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "返回全部 key",
+        "en": "Return all keys"
+      },
+      "group": "storage",
+      "permission": null
+    },
+    {
+      "path": "settings",
+      "signature": "readonly Record<string, string | boolean | number>",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "当前统一设置快照；连接后包含 manifest 默认值或宿主保存值",
+        "en": "Current unified settings snapshot; defaults are available after connect"
+      },
+      "group": "settings",
+      "permission": null
+    },
+    {
+      "path": "onSettingsChange",
+      "signature": "(callback | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册设置变更回调，并立即接收当前快照",
+        "en": "Register settings callback; immediately receives the current snapshot"
+      },
+      "group": "settings",
+      "permission": null
+    },
+    {
+      "path": "setHostPresentation",
+      "signature": "({bubble, voice}) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "设置气泡/语音展示偏好",
+        "en": "Set bubble/voice presentation preference"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
+      "path": "setPresentationPolicy",
+      "signature": "(WebPetPresentationPolicy) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "提交运行时呈现策略",
+        "en": "Submit runtime presentation policy"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
+      "path": "onPresentationChange",
+      "signature": "(callback | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册呈现状态回调，注册时立即补发当前状态",
+        "en": "Register presentation state callback; immediately replays current state on registration"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
+      "path": "setBubbleAnchor",
+      "signature": "({x,y} | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "设置气泡锚点",
+        "en": "Set bubble anchor"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
+      "path": "onDispose",
+      "signature": "(callback | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册销毁回调",
+        "en": "Register dispose callback"
+      },
+      "group": "lifecycle",
+      "permission": null
+    },
+    {
+      "path": "onReaction",
+      "signature": "((event: Readonly<ElyaPetReactionEvent>) => void) | null => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册 Reaction 事件回调。Runtime ready 但 APP 尚未注册回调时，仅保存最新一条待处理 Reaction；首次注册时投递并清空。传 null 取消注册。",
+        "en": "Registers a Reaction event callback. If Runtime is ready but APP has not registered a callback, only the latest pending Reaction is saved; delivered and cleared on first registration. Pass null to unregister."
+      },
+      "group": "events",
+      "permission": null
+    },
+    {
+      "path": "onLifecycle",
+      "signature": "((state: Readonly<ElyaPetLifecycleState>) => void) | null => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册生命周期事件回调。未注册回调时事件丢弃，不缓存。传 null 取消注册。",
+        "en": "Registers a lifecycle event callback. Events are dropped (not cached) when no callback is registered. Pass null to unregister."
+      },
+      "group": "lifecycle",
+      "permission": null
+    },
+    {
+      "path": "showHostMessage",
+      "signature": "(ElyaHostMessageRequest) => Promise<ElyaHostMessageResult>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "请求宿主展示一条受控消息（气泡或气泡+语音）。需握手完成后调用。",
+        "en": "Request the host to show a controlled message (bubble or bubble+voice). Requires handshake completion."
+      },
+      "group": "events",
+      "permission": null
+    },
+    {
+      "path": "clipboard.writeText",
+      "signature": "(string) => Promise<void>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "写入系统剪贴板。需 manifest 声明 `clipboardWrite` 权限且用户批准后可用；未授权时 `clipboard` 为 `undefined`。单次文本不超过 10,000 字符。",
+        "en": "Writes to the system clipboard. Requires `clipboardWrite` permission declared in manifest and approved by user; `clipboard` is `undefined` when unauthorized. Max 10,000 characters per call."
+      },
+      "group": "clipboard",
+      "permission": "clipboardWrite"
+    },
+    {
+      "path": "network.fetch",
+      "signature": "(ElyaNetworkRequest) => Promise<ElyaNetworkResponse>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "受控 HTTPS 请求。需启用 `networkAccess`；未授权时 `network` 为 `undefined`。",
+        "en": "Controlled HTTPS request. Requires enabled `networkAccess`; `network` is `undefined` when unauthorized."
+      },
+      "group": "network",
+      "permission": "networkAccess"
+    },
+    {
+      "path": "invalidateInteractionSurface",
+      "signature": "() => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "标记交互表面失效，触发下一帧重新采集",
+        "en": "Mark interaction surface invalid, triggers re-collection on next frame"
+      },
+      "group": "interaction",
+      "permission": null
+    },
+    {
+      "path": "setInteractionSurface",
+      "signature": "(ElyaInteractionSurfaceInput | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "提交自定义交互表面，传 null 恢复 DOM 自动采集",
+        "en": "Submit custom interaction surface; pass null to restore DOM auto-collection"
+      },
+      "group": "interaction",
+      "permission": null
+    },
+    {
+      "path": "onPetStatus",
+      "signature": "((status: 'idle' | 'interacting') => void) | null => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册宠物交互状态回调。未注册回调时事件丢弃，不缓存。传 null 取消注册。",
+        "en": "Registers a pet interaction status callback. Not cached; events are dropped when no callback is registered. Pass null to unregister. See section 7.8."
+      },
+      "group": "events",
+      "permission": null
+    },
+    {
+      "path": "onDragGesture",
+      "signature": "((event: ElyaPetDragGestureEvent) => void) | null => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册 `move` 宿主手势的 `start / move / end` 阶段回调。`x/y` 是 viewport 坐标，`move` 额外包含宿主拖动增量；此回调不暴露桌面绝对坐标。传 null 取消注册。",
+        "en": "Registers `start / move / end` callbacks for the `move` host gesture. `x/y` are viewport coordinates and `move` includes host drag deltas; absolute desktop coordinates are not exposed here. Pass null to unregister."
+      },
+      "group": "events",
+      "permission": null
+    },
+    {
+      "path": "onChatStatus",
+      "signature": "((status: 'idle' | 'thinking' | 'responding') => void) | null => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册聊天状态回调。未注册回调时事件丢弃，不缓存。传 null 取消注册。",
+        "en": "Registers a chat status callback for this pet's conversation. Not cached; events are dropped when no callback is registered. Pass null to unregister. See section 7.8."
+      },
+      "group": "events",
+      "permission": null
+    },
+    {
+      "path": "requestHostAction",
+      "signature": "(actionId: 'open-chat') => Promise<void>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "请求宿主执行预定义动作。需 manifest 声明 `hostActions` 权限且未被用户撤销。频率限制 5 秒/次，超时 10 秒。",
+        "en": "Requests a predefined host action. Requires `hostActions` permission. 5 second rate limit between accepted requests, 10 second timeout. See section 7.8."
+      },
+      "group": "events",
+      "permission": "hostActions"
+    },
+    {
+      "path": "placement.get",
+      "signature": "() => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "读取当前实例边界、所在显示器工作区、虚拟桌面边界和 Win32 计算的 `edgeDistances`；四向距离相对所选显示器工作区计算，越过对应边缘后为负数。需 `hostPlacement` 权限。",
+        "en": "Reads this instance's bounds, current display work area, virtual desktop bounds, and Win32-derived `edgeDistances`. Each distance is relative to the selected display work area and becomes negative after that edge is crossed. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.moveTo",
+      "signature": "({x,y}) => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "以宿主原生桌面像素移动当前实例；Windows 上由 Win32 映射并裁剪到目标显示器工作区，然后返回实际结果。需 `hostPlacement` 权限。",
+        "en": "Moves this instance in host-native desktop pixels. On Windows, Win32 maps and clamps it to the target display work area, then returns the effective state. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.moveBy",
+      "signature": "({x,y}) => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "相对移动当前实例；宿主裁剪并返回实际结果。需 `hostPlacement` 权限。",
+        "en": "Moves this instance relatively. The Host clamps and returns the effective state. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.dock",
+      "signature": "({edge:'left'|'right',visibleExtent:number,offset?:number}) => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "将实例受控停靠到当前工作区左/右边缘之外；Win32 选择当前显示器，把 `visibleExtent` 裁剪到实例宽度内，并裁剪纵向偏移。返回状态包含实际 `dock`。需 `hostPlacement` 权限。",
+        "en": "Docks the instance partly beyond the nearest work-area edge. Win32 selects the current display, clamps `visibleExtent` to the instance width and clamps the vertical offset. The returned state includes the effective `dock`. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.undock",
+      "signature": "() => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "将已停靠实例恢复到同一工作区内；未停靠时位置不变。需 `hostPlacement` 权限。",
+        "en": "Restores a docked instance fully inside the same work area. A non-docked instance is unchanged. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.animateBy",
+      "signature": "({x,y,duration,easing?:'linear'|'ease-in-out'}) => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "先由 Win32 一次解析并裁剪最终原生目标，再由宿主平滑移动到该实际目标。时长范围 16–30,000 毫秒。已停靠时，水平增量为 0 的移动保留当前边缘与可见宽度，使纵向攀爬持续贴边；非零水平移动退出停靠。需 `hostPlacement` 权限。",
+        "en": "Resolves the final native target through Win32 once, then lets the Host animate to that effective target. Duration is 16–30,000 ms. While docked, a zero-horizontal motion preserves the current edge and visible extent so vertical climbing remains attached; non-zero horizontal motion exits docking. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.stopMotion",
+      "signature": "() => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "停止当前宿主托管移动并返回实际位置。需 `hostPlacement` 权限。",
+        "en": "Stops the currently Host-managed motion and returns the effective position. Requires `hostPlacement`."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "onInstanceEvent",
+      "signature": "((event: { eventType: string; payload: unknown; fromPetId: string }) => void) | null => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册多实例事件回调。未注册回调时事件丢弃，不缓存。传 null 取消注册。",
+        "en": "Registers a multi-instance event callback. Not cached; events are dropped when no callback is registered. Requires `instanceEvents` permission for delivery. Pass null to unregister. See section 7.8."
+      },
+      "group": "events",
+      "permission": "instanceEvents"
+    },
+    {
+      "path": "sendInstanceEvent",
+      "signature": "(eventType: string, payload: unknown) => Promise<void>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "向同一 Mini APP 的其他实例广播事件。需 manifest 声明 `instanceEvents` 权限。eventType 1–100 字符，JSON payload 单条最大 256 KB；每个发送实例每分钟最多 120 条且累计不超过 4 MB，超时 10 秒。",
+        "en": "Broadcasts an event to other instances of the same Mini APP. Requires `instanceEvents` permission. `eventType` 1–100 characters; JSON payload max 256 KB; each sender is limited to 120 events and 4 MB total per minute; 10 second timeout. See section 7.8."
+      },
+      "group": "events",
+      "permission": "instanceEvents"
+    },
+    {
+      "path": "protocol",
+      "group": "runtime",
+      "permission": null,
+      "beforeReady": true,
+      "signature": "readonly ElyaMiniAppProtocol",
+      "description": {
+        "zh-CN": "当前宿主的机器可读协议目录，含 API、权限、限制与错误码；目录存在不代表已获权限或硬件可用。",
+        "en": "Machine-readable API, permission, limit and error-code catalog for this Host. Catalog presence does not grant permission or guarantee hardware availability."
+      }
+    },
+    {
+      "path": "whenReady",
+      "group": "runtime",
+      "permission": null,
+      "beforeReady": true,
+      "signature": "() => Promise<void>",
+      "description": {
+        "zh-CN": "等待宿主确认连接；已就绪时立即完成。超时或连接被替换时拒绝，不需自行轮询。",
+        "en": "Wait for the Host connection acknowledgment; resolves immediately when ready. Rejects on timeout or connection replacement; no polling is needed."
+      }
+    },
+    {
+      "path": "permissions",
+      "group": "runtime",
+      "permission": null,
+      "beforeReady": true,
+      "signature": "readonly WebPetPermission[]",
+      "description": {
+        "zh-CN": "当前已授权权限快照；握手前为空。",
+        "en": "Current granted-permission snapshot; empty before connection."
+      }
+    },
+    {
+      "path": "onPermissionsChange",
+      "group": "runtime",
+      "permission": null,
+      "beforeReady": true,
+      "signature": "((permissions: readonly WebPetPermission[]) => void) | null => void",
+      "description": {
+        "zh-CN": "注册权限变更回调，立即补发当前快照；传 null 取消注册。",
+        "en": "Subscribe to permission changes with immediate replay; pass null to unregister."
+      }
+    },
+    {
+      "path": "displayInputs.list",
+      "group": "displayInputs",
+      "permission": "displayInputControl",
+      "beforeReady": false,
+      "signature": "() => Promise<{ monitors: readonly ElyaDisplayInputMonitor[] }>",
+      "description": {
+        "zh-CN": "读取系统报告的显示器和实际输入源。需用户授权，硬件支持由结果确定。",
+        "en": "Read system-reported monitors and actual input sources. Requires user permission; hardware support is determined by the result."
+      }
+    },
+    {
+      "path": "displayInputs.set",
+      "group": "displayInputs",
+      "permission": "displayInputControl",
+      "beforeReady": false,
+      "signature": "({monitorId: string, input: number}) => Promise<ElyaDisplayInputSwitchResult>",
+      "description": {
+        "zh-CN": "切换显示器实际报告的输入源；commandSent 不保证画面已切换。",
+        "en": "Switch to an input reported by the monitor; commandSent does not confirm that the displayed image switched."
+      }
+    }
+  ]
+}
