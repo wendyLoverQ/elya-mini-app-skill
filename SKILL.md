@@ -49,6 +49,8 @@ Separate internal controls from host dragging. An explicit `hostGestures` value 
 
 Design the viewport independently from host visualScale. Obtain absolute desktop position, monitor work areas, and edge distances through authorized `placement` results rather than DOM or Electron coordinates.
 
+Placement is supported by the native Core platform port on Windows and macOS. Its top-left desktop coordinates use Windows pixels or Mac desktop points, not Retina backing pixels. Mac work areas exclude the menu bar and Dock. Supply local CSS rectangles, apply the returned local targets, and treat `displayId` as an opaque host identity.
+
 ## 4. Handle permissions, networking, and state
 
 Before restricted calls, await `whenReady()`, inspect `permissions`, and handle revocation. Explicitly handle denial, connection replacement, timeouts, rate limits, and unsupported hardware. Do not mask failures with automatic retries.
