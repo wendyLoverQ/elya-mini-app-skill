@@ -137,6 +137,7 @@ The complete `window.elyaPet` public API:
 | `onSettingsChange` | `(callback \| null) => void` | Yes | — | Register settings callback; immediately receives the current snapshot |
 | `setHostPresentation` | `({bubble, voice, bubbleOwner?}) => void` | Yes | — | Set independent text/voice switches and select host or app bubble rendering (host by default) |
 | `onHostBubble` | `(callback \| null) => void` | Yes | — | Receive the current instance's app-rendered bubble projection; replay on registration, null clears it; no message history |
+| `onSpeechPlayback` | `(callback \| null) => void` | Yes | — | Receive current-instance speech activity and remaining seconds (null for unknown stream length), independently of text presentation; replay on registration |
 | `dismissHostBubble` | `(messageId) => void` | No | — | Request dismissal of the current app-rendered host bubble and its audio; stale message IDs do not affect newer messages |
 | `setPresentationPolicy` | `(WebPetPresentationPolicy) => void` | Yes | — | Submit runtime presentation policy |
 | `onPresentationChange` | `(callback \| null) => void` | Yes | — | Register presentation state callback; immediately replays current state on registration |
@@ -151,6 +152,7 @@ The complete `window.elyaPet` public API:
 | `setInteractionSurface` | `(ElyaInteractionSurfaceInput \| null) => void` | Yes | — | Submit custom interaction surface; pass null to restore DOM auto-collection |
 | `onPetStatus` | `((status: 'idle' \| 'interacting') => void) \| null => void` | Yes | — | Registers a pet interaction status callback. Not cached; events are dropped when no callback is registered. Pass null to unregister. See section 7.8. |
 | `onDragGesture` | `((event: ElyaPetDragGestureEvent) => void) \| null => void` | Yes | — | Registers `start / move / end` callbacks for the `move` host gesture. `x/y` are viewport coordinates and `move` includes host drag deltas; absolute desktop coordinates are not exposed here. Pass null to unregister. |
+| `setDragAnchor` | `({x, y} \| null) => void` | Yes | — | Anchor host move gestures to a viewport CSS point; align an active drag immediately and on each move; null restores ordinary relative dragging |
 | `onChatStatus` | `((status: 'idle' \| 'thinking' \| 'responding') => void) \| null => void` | Yes | — | Registers a chat status callback for this pet's conversation. Not cached; events are dropped when no callback is registered. Pass null to unregister. See section 7.8. |
 | `requestHostAction` | `(actionId: 'open-chat') => Promise<void>` | No | hostActions | Requests a predefined host action. Requires `hostActions` permission. 5 second rate limit between accepted requests, 10 second timeout. See section 7.8. |
 | `placement.get` | `() => Promise<ElyaPetPlacementState>` | No | hostPlacement | Reads this instance's bounds, display work area, virtual desktop bounds, and `edgeDistances` from the Core native platform port: Win32 on Windows, CoreGraphics/AppKit desktop points on macOS. Distances are relative to the selected work area and become negative beyond its edges. Requires `hostPlacement`. |
@@ -300,6 +302,8 @@ Setting `bubble` or `voice` to `false` stops Elya from showing host bubbles or p
 
 Text and voice are independent choices. `bubble: true` enables message text; optional `bubbleOwner` selects `"host"` (the default) or `"app"`. `bubble: false` disables host message text in both renderers. `voice` independently enables speech. Apps may expose these choices through manifest settings rather than hard-code one combination.
 
+`setDragAnchor({ x, y })` selects a point inside the viewport for host `move` gestures, such as a lift handle. It aligns the current drag immediately and keeps the selected point under the pointer using the existing relative-drag channel and actual visual scale. Only an allowed `move` gesture can move the instance. Clear the anchor with `setDragAnchor(null)` when the action finishes. Do not also call placement movement on each drag event, which would apply the same pointer movement twice. This local pointer geometry does not expose desktop absolute coordinates.
+
 Register `onHostBubble` before selecting app rendering:
 
 ```js
@@ -325,6 +329,8 @@ interface ElyaHostBubble {
 ```
 
 The Host owns the queue, priority, lifetime and audio synchronization for both renderers. App mode replaces Elya's bubble drawing and receives AI replies, reminders and Mini App-requested messages through the same callback. Registration replays the current projection; `null` clears it. No conversation history, character memories, Core identifiers or other instances' messages are exposed. Render text safely and update interaction regions for the visible bubble. Do not run a separate expiry timer for host projections: clear when the Host sends `null`.
+
+Use `onSpeechPlayback` for animation synchronization in host, app and text-off modes. It receives `{ active, remainingSeconds }` for the current instance's actual speech, including chat audio and live voice. Remaining seconds reflect media progress and playback rate; `null` means the stream length is unknown. The callback replays the current state on registration, reports inactivity when speech ends or stops, and clears on disconnection. It exposes no audio file paths or conversation text. `showHostMessage` returning `accepted: true` confirms acceptance and playback startup, not speech completion; do not end a speaking animation using a fixed timer or a bubble's visibility.
 
 Call `dismissHostBubble(bubble.messageId)` to request dismissal and stop the current bubble's audio; wait for the clear callback. A stale ID cannot dismiss a newer bubble. Switch to host rendering before calling `onHostBubble(null)`. Selecting app rendering without a callback throws `TypeError`; there is no automatic renderer fallback. Switching away, disabling text and disposal clear the app projection.
 

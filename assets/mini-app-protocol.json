@@ -299,6 +299,17 @@
       "permission": null
     },
     {
+      "path": "onSpeechPlayback",
+      "signature": "(callback | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "接收当前实例实际语音播放状态和剩余秒数（流式长度未知为 null）；独立于文字开关，注册时补发",
+        "en": "Receive current-instance speech activity and remaining seconds (null for unknown stream length), independently of text presentation; replay on registration"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
       "path": "dismissHostBubble",
       "signature": "(messageId) => void",
       "beforeReady": false,
@@ -450,6 +461,17 @@
         "en": "Registers `start / move / end` callbacks for the `move` host gesture. `x/y` are viewport coordinates and `move` includes host drag deltas; absolute desktop coordinates are not exposed here. Pass null to unregister."
       },
       "group": "events",
+      "permission": null
+    },
+    {
+      "path": "setDragAnchor",
+      "signature": "({x, y} | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "把宿主 move 手势锚定到视口 CSS 点；拖动中立即对齐，每次移动保持该点，null 恢复普通相对拖动",
+        "en": "Anchor host move gestures to a viewport CSS point; align an active drag immediately and on each move; null restores ordinary relative dragging"
+      },
+      "group": "interaction",
       "permission": null
     },
     {

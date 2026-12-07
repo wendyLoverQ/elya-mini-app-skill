@@ -47,9 +47,13 @@ For DOM content, prefer `data-elya-hit="drag"` and `data-elya-hit="interactive"`
 
 Separate internal controls from host dragging. An explicit `hostGestures` value is the complete allowlist; use only `move`, `scale-wheel`, and `scale-hold`, and include `move` when movement is needed. Reserve Ctrl+left-button interactions for app controls such as camera rotation. Use actual `onDragGesture`, Reaction, and lifecycle events instead of fixed delays.
 
+Use `setDragAnchor({ x, y })` when a move gesture should hold the actor at a specific point in viewport CSS coordinates. The runtime aligns an active drag and keeps that point under the pointer on every move. Set `null` when the action ends. Do not add a second placement move for each drag event; the runtime already applies the anchored drag through the host.
+
 Choose host-message presentation through `setHostPresentation`: `bubble` and `voice` are independent switches; optional `bubbleOwner` selects `"host"` (default) or `"app"`. Register `onHostBubble` before selecting app rendering. The callback supplies only the current instance's visible message projection, including AI replies; `null` clears it. The Host still owns queue, priority, lifetime and audio synchronization. Apps render safely, update hit regions and may request closure through `dismissHostBubble(messageId)`. Do not fetch private chat history or run separate expiry timers for host projections. Expose rendering and voice choices through settings when useful.
 
 Use `setBubbleAnchor` in app viewport coordinates for Elya-rendered messages. In app mode, position the app's own bubble from its scene geometry. `showHostMessage` requests app-provided text or speech: `bubble`, `bubble-and-voice`, or `voice` only. The last mode works independently of the text switch. Handle explicit failures without changing the requested mode.
+
+Synchronize speaking animations with `onSpeechPlayback`, independently of bubble rendering. Its current-instance `{ active, remainingSeconds }` follows actual speech progress; `null` remaining time means an unknown stream length. Registration replays the current state and disconnection clears it. Message acceptance and chat generation status do not prove that audio finished.
 
 Design the viewport independently from host visualScale. Obtain absolute desktop position, monitor work areas, and edge distances through authorized `placement` results rather than DOM or Electron coordinates.
 
