@@ -55,6 +55,8 @@ Use `setBubbleAnchor` in app viewport coordinates for Elya-rendered messages. In
 
 Synchronize speaking animations with `onSpeechPlayback`, independently of bubble rendering. Its current-instance `{ active, remainingSeconds }` follows actual speech progress; `null` remaining time means an unknown stream length. Registration replays the current state and disconnection clears it. Message acceptance and chat generation status do not prove that audio finished.
 
+Use `locale` after `whenReady()` and `onLocaleChange` for host interface-language changes. `locale` is `null` before connection; callbacks replay a connected language from the protocol's 40 locales. Use the independent `onMusicPlayback` projection for music animations. It shares the `{ active, remainingSeconds }` shape, replays on registration and clears on disconnection; text and speech switches do not select music notifications.
+
 Design the viewport independently from host visualScale. Obtain absolute desktop position, monitor work areas, and edge distances through authorized `placement` results rather than DOM or Electron coordinates.
 
 For scenes with transparent margins or controls around a character, select the character's viewport CSS rectangle with `placement.setBounds`. Position and edge distances then refer to that rectangle, while movement still moves the entire instance. Reapply the selection after reconnecting; use `null` to restore full-viewport bounds. Four-edge docking uses visible width on side edges and visible height on top/bottom edges. Use `boundary: "none"` only when the app deliberately needs to cross work-area edges; the default is `"work-area"`. Await `animateBy` and inspect `motion`: `"cancelled"` is an interrupted action, not arrival. Cancel dependent animation tasks and never continue an obsolete action after a drag or replacement.
@@ -66,6 +68,8 @@ For placement failures, inspect the stable `error.code`. `WEB_PET_PLACEMENT_INVA
 ## 4. Handle permissions, networking, and state
 
 Before restricted calls, await `whenReady()`, inspect `permissions`, and handle revocation. Explicitly handle denial, connection replacement, timeouts, rate limits, and unsupported hardware. Do not mask failures with automatic retries.
+
+Revoking `hostPlacement` cancels outstanding host motion and clears transient placement selections before notifying the resource. Stop dependent actions when permission is lost; reapply any selected actor bounds after a new grant.
 
 Declare `networkAccess` and an HTTPS origin allowlist; use `network.fetch`. Request binary images with `responseType: "blob"` and use the returned `blob`. Do not request unlisted origins, private networks, or host files. Display input control must use reported IDs and ports; `commandSent` does not prove that the displayed image changed.
 

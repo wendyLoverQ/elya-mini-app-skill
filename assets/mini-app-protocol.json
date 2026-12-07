@@ -178,6 +178,28 @@
   },
   "api": [
     {
+      "path": "locale",
+      "signature": "readonly WebPetLocale | null",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "宿主当前界面语言，连接前为 null；就绪后为协议支持的 40 种语言之一",
+        "en": "Current host interface language; null before connection, one of the protocol's 40 locales after readiness"
+      },
+      "group": "runtime",
+      "permission": null
+    },
+    {
+      "path": "onLocaleChange",
+      "signature": "(callback | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "注册时补发已连接的界面语言，并接收后续语言变化；无需重新加载资源",
+        "en": "Replay the connected locale on registration and follow language changes without reloading the resource"
+      },
+      "group": "runtime",
+      "permission": null
+    },
+    {
       "path": "protocolVersion",
       "signature": "readonly 2",
       "beforeReady": true,
@@ -294,6 +316,17 @@
       "description": {
         "zh-CN": "接入当前实例的自绘气泡投影，注册时补发，null 表示清除；不提供历史消息",
         "en": "Receive the current instance's app-rendered bubble projection; replay on registration, null clears it; no message history"
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
+      "path": "onMusicPlayback",
+      "signature": "(callback | null) => void",
+      "beforeReady": true,
+      "description": {
+        "zh-CN": "接收当前实例实际音乐播放状态和剩余秒数；与语音独立，注册时补发，断开时清除",
+        "en": "Receive current-instance music activity and remaining seconds independently of speech; replay on registration and clear on disconnection"
       },
       "group": "presentation",
       "permission": null

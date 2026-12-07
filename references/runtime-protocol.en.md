@@ -108,6 +108,8 @@ APIs may be called directly except for asynchronous capabilities explicitly mark
 
 The public API, permissions, error codes, limits, and the API/limit tables in this document come from `assets/mini-app-protocol.json`. Fields ending in `Ms` use milliseconds; `Bytes` use UTF-8 or binary bytes; count fields follow their names. Read `window.elyaPet.protocol` for the current Host catalog, `permissions` for the actual grant snapshot, and `onPermissionsChange` for updates. A catalog entry neither grants permission nor guarantees external hardware availability.
 
+Revoking `hostPlacement` cancels outstanding host motion and clears transient actor bounds and docking selections before notifying the resource. Stop dependent actions on revocation; after a new grant, reapply any selected actor bounds.
+
 The official repository provides `assets/elya-mini-app.d.ts` as a standalone author type file. Copy that single file; no internal Host imports are needed. Ordinary browser drawing, animation, WebGL, WASM, package-local Workers, and APP-owned `MessageChannel` connections need no additional Elya capability permission. Do not take over or rebuild Elya’s internal Host connection.
 
 ```javascript
@@ -126,6 +128,8 @@ The complete `window.elyaPet` public API:
 <!-- mini-app:api:start -->
 | API | Signature | Before ready | Permission | Description |
 | --- | --- | --- | --- | --- |
+| `locale` | `readonly WebPetLocale \| null` | Yes | — | Current host interface language; null before connection, one of the protocol's 40 locales after readiness |
+| `onLocaleChange` | `(callback \| null) => void` | Yes | — | Replay the connected locale on registration and follow language changes without reloading the resource |
 | `protocolVersion` | `readonly 2` | Yes | — | Current protocol version |
 | `presentationState` | `readonly WebPetPresentationState \| null` | Yes | — | Current presentation state |
 | `storage.get` | `(string) => Promise<unknown>` | Yes | — | Read JSON value; returns undefined if key does not exist |
@@ -137,6 +141,7 @@ The complete `window.elyaPet` public API:
 | `onSettingsChange` | `(callback \| null) => void` | Yes | — | Register settings callback; immediately receives the current snapshot |
 | `setHostPresentation` | `({bubble, voice, bubbleOwner?}) => void` | Yes | — | Set independent text/voice switches and select host or app bubble rendering (host by default) |
 | `onHostBubble` | `(callback \| null) => void` | Yes | — | Receive the current instance's app-rendered bubble projection; replay on registration, null clears it; no message history |
+| `onMusicPlayback` | `(callback \| null) => void` | Yes | — | Receive current-instance music activity and remaining seconds independently of speech; replay on registration and clear on disconnection |
 | `onSpeechPlayback` | `(callback \| null) => void` | Yes | — | Receive current-instance speech activity and remaining seconds (null for unknown stream length), independently of text presentation; replay on registration |
 | `dismissHostBubble` | `(messageId) => void` | No | — | Request dismissal of the current app-rendered host bubble and its audio; stale message IDs do not affect newer messages |
 | `setPresentationPolicy` | `(WebPetPresentationPolicy) => void` | Yes | — | Submit runtime presentation policy |
@@ -289,7 +294,11 @@ type ElyaPetLifecycleState =
 - `paused`: Save state, pause rendering.
 - `resumed`: Restore state, re-sync.
 
-### 7.5 Host bubble and speech
+### 7.5 Host bubble, speech, music and language
+
+`locale` is `null` before connection and one of the protocol's 40 language codes after `whenReady()`. Register `onLocaleChange` to replay the connected language and follow interface-language changes without reloading the resource. The host supplies its interface language, not a browser-language guess; no additional permission is required. On disconnection `locale` becomes `null`; the callback only receives connected language codes.
+
+`onMusicPlayback` receives the current instance's `{ active, remainingSeconds }` for host music. It is separate from `onSpeechPlayback`, replays on registration, and clears on disposal or connection replacement. `null` remaining time means unknown duration. Use this callback for music animation; speech and text settings do not control music notifications. These projections expose no media URLs, paths or other instances' playback.
 
 Program pets keep Elya's bubble and speech playback by default. A program may call:
 
