@@ -45,13 +45,15 @@ Use only the injected `window.elyaPet` API. Do not recreate the host handshake o
 
 For DOM content, prefer `data-elya-hit="drag"` and `data-elya-hit="interactive"`. For Canvas/WebGL, submit an accurate dynamic InteractionSurface. Update it when visuals, layout, or contours change. Transparent and unhit regions must pass clicks through; do not intercept input with a full-window transparent rectangle.
 
-Separate internal controls from host dragging. An explicit `hostGestures` value is the complete allowlist; include `move` when movement is needed. Reserve Ctrl+left-button interactions for app controls such as camera rotation. Use actual `onDragGesture`, Reaction, and lifecycle events instead of fixed delays.
+Separate internal controls from host dragging. An explicit `hostGestures` value is the complete allowlist; use only `move`, `scale-wheel`, and `scale-hold`, and include `move` when movement is needed. Reserve Ctrl+left-button interactions for app controls such as camera rotation. Use actual `onDragGesture`, Reaction, and lifecycle events instead of fixed delays.
 
 Use `setBubbleAnchor` in app viewport coordinates to position Elya's chat reply bubbles and app-provided host messages. The Host follows the rendered iframe and visual scale; apps must not duplicate chat reply bubbles or request private chat content to position them.
 
 Design the viewport independently from host visualScale. Obtain absolute desktop position, monitor work areas, and edge distances through authorized `placement` results rather than DOM or Electron coordinates.
 
 Placement is supported by the native Core platform port on Windows and macOS. Its top-left desktop coordinates use Windows pixels or Mac desktop points, not Retina backing pixels. Mac work areas exclude the menu bar and Dock. Supply local CSS rectangles, apply the returned local targets, and treat `displayId` as an opaque host identity.
+
+For placement failures, inspect the stable `error.code`. `WEB_PET_PLACEMENT_INVALID` means invalid request parameters; host execution failures and excess pending placement requests use `WEB_PET_RUNTIME_ERROR`. Handle denial and timeout with their specific codes.
 
 ## 4. Handle permissions, networking, and state
 

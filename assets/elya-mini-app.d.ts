@@ -33,7 +33,7 @@ export interface WebPetInteractionRect {
 
 export type WebPetInteractionAction = 'drag' | 'interactive'
 
-export type WebPetHostGesture = 'move' | 'scale-wheel' | 'scale-hold' | 'scale-ctrl-drag'
+export type WebPetHostGesture = 'move' | 'scale-wheel' | 'scale-hold'
 
 export interface WebPetInteractionEllipse {
   shape: 'ellipse'
@@ -480,7 +480,7 @@ export interface WebPetVisualScalePolicy {
   default: number
   min: number
   max: number
-  gestures: ReadonlyArray<Extract<WebPetHostGesture, 'scale-wheel' | 'scale-hold' | 'scale-ctrl-drag'>>
+  gestures: ReadonlyArray<Extract<WebPetHostGesture, 'scale-wheel' | 'scale-hold'>>
 }
 
 export interface WebPetBubbleAnchor {

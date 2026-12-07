@@ -57,7 +57,7 @@ interface WebPetInteractionSurface extends ElyaInteractionSurfaceInput {
 
 ```ts
 type InteractionAction = 'drag' | 'interactive'
-type HostGesture = 'move' | 'scale-wheel' | 'scale-hold' | 'scale-ctrl-drag'
+type HostGesture = 'move' | 'scale-wheel' | 'scale-hold'
 
 type InteractionRegion =
   | { shape: 'rect'; action: InteractionAction; x: number; y: number; width: number; height: number; hostGestures?: HostGesture[] }
@@ -196,7 +196,7 @@ Runtime errors use stable codes. Third-party programs should determine error typ
 | `WEB_PET_HOST_ACTION_UNKNOWN` | Requested `actionId` is not a known predefined host action |
 | `WEB_PET_HOST_ACTION_RATE_LIMIT` | Host action request hit the 5 second rate limit |
 | `WEB_PET_PLACEMENT_DENIED` | `hostPlacement` is undeclared, denied, or revoked |
-| `WEB_PET_PLACEMENT_INVALID` | Placement coordinates are invalid, too many requests are pending, or the Host cannot complete the move |
+| `WEB_PET_PLACEMENT_INVALID` | Placement coordinates, operation, docking options, or motion options are invalid |
 | `WEB_PET_PLACEMENT_TIMEOUT` | A placement request timed out (10 seconds, or motion duration plus 5 seconds for `animateBy`) |
 | `WEB_PET_INSTANCE_EVENT_DENIED` | `sendInstanceEvent` called while `instanceEvents` is undeclared, denied, or revoked |
 | `WEB_PET_INSTANCE_EVENT_TIMEOUT` | Single instance event request timed out (10 seconds) |
@@ -209,7 +209,7 @@ Runtime errors use stable codes. Third-party programs should determine error typ
 | `WEB_PET_NETWORK_RATE_LIMIT` | More than 60 requests per resource per minute, or more than 8 requests pending at once |
 | `WEB_PET_RUNTIME_CALLBACK_FAILED` | APP-registered callback threw an exception |
 | `WEB_PET_PERMISSION_DENIED` | Restricted API called while its permission is undeclared, denied, or revoked |
-| `WEB_PET_RUNTIME_ERROR` | Other runtime error |
+| `WEB_PET_RUNTIME_ERROR` | Host execution or capacity failure, including too many pending placement requests, or another runtime error |
 
 Rejected `Error` objects preserve the stable `code`. Authors should branch on `code`, not on human-readable messages that may change. `onDispose` runs before iframe removal and is only a final save opportunity, never the sole save point.
 
