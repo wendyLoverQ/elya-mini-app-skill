@@ -84,6 +84,136 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 160
+            },
+            "ar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "bg": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "cs": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "da": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "nl": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "fi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "el": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "hu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "ms": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "no": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "pt-PT": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "ro": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "es-419": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "sv": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "vi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "hi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "bn": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "ta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "te": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "mr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "ur": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "fa": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "he": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "fil": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
             }
           },
           "additionalProperties": false
@@ -191,6 +321,136 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 120
+            },
+            "ar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "bg": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "cs": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "da": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "nl": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "fi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "el": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "hu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "ms": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "no": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "pt-PT": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "ro": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "es-419": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "sv": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "vi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "hi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "bn": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "ta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "te": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "mr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "ur": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "fa": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "he": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "fil": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
             }
           },
           "additionalProperties": false
@@ -274,6 +534,136 @@
               "maxLength": 200
             },
             "uk": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "bg": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "cs": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "da": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "nl": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "fi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "el": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "hu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "it": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ms": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "no": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pt-PT": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ro": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "es-419": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "sv": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "vi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "hi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "bn": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "te": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "mr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ur": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "fa": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "he": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "fil": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200

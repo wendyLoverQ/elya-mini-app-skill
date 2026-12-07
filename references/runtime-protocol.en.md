@@ -413,7 +413,7 @@ The manifest may declare `operationGuide` for app-specific controls shown in the
 Manifest `settings` supports up to 32 `boolean`, `text`, `select`, or `range` entries. The Host renders and persists them in the unified “Mini APP settings” area. Runtime code reads the immutable `window.elyaPet.settings` snapshot and subscribes with `onSettingsChange(callback)`. The snapshot is empty before handshake; registration immediately receives the current snapshot, then receives the complete snapshot again after handshake or a user change. Settings and existing storage are local plaintext data and must not be described as a secure secret vault.
 
 ```typescript
-type WebPetLocalizedText = string | Partial<Record<'zh-CN' | 'zh-TW' | 'en' | 'es' | 'ja' | 'ko' | 'ru' | 'de' | 'fr' | 'pt-BR' | 'pl' | 'tr' | 'th' | 'uk', string>>
+type WebPetLocalizedText = string | Readonly<Record<string, string>>
 
 type WebPetSettingDefinition =
   | { key: string; label: WebPetLocalizedText; type: 'boolean'; default: boolean; enableWhen?: { key: string; equals: string | number | boolean } }
@@ -424,7 +424,7 @@ type WebPetSettingDefinition =
 
 Setting `key` must match `[a-zA-Z][a-zA-Z0-9._-]{0,63}` and be unique; `label` is 1–120 characters. A `text` default is limited to 2000 characters and its placeholder to 200. A `select` has 1–50 options with unique values; value is limited to 200 characters, label to 1–120 characters, and the default must equal one option value. A `range` renders as a host slider; `min`, `max`, `step`, and `default` must be finite numbers, `max` must be greater than `min`, `step` must be greater than 0, the total step count `(max - min) / step` must not exceed 10000, `default` must fall within `[min, max]`, and the value is a number.
 
-The `label`, `placeholder`, and `select` option `label` fields support localization: a plain string applies to every language, while a language map follows the host UI language. Map keys must be one of the 14 host languages (`zh-CN`, `zh-TW`, `en`, `es`, `ja`, `ko`, `ru`, `de`, `fr`, `pt-BR`, `pl`, `tr`, `th`, `uk`) and each translation independently respects the length limits. The map does not need to cover every language — one or a few entries are fine; resolution order is: exact match for the current UI language → `en` → the first entry in the map. Setting values themselves (`key`, `value`, `default`) are never localized and remain stable strings.
+The `label`, `placeholder`, and `select` option `label` fields support localization: a plain string applies to every language, while a language map follows the host UI language. Map keys must be one of the 40 host languages listed in `mini-app-protocol.json` under `locales`; the manifest schemas enforce that list. Each translation independently respects the length limits. The map does not need to cover every language — one or a few entries are fine; resolution order is: exact match for the current UI language → `en` → the first entry in the map. Setting values themselves (`key`, `value`, `default`) are never localized and remain stable strings.
 
 ```json
 {

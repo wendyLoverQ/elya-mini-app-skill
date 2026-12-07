@@ -19,6 +19,8 @@ Read the references relevant to the task instead of guessing from other pet syst
 
 Use the latest revision of `https://github.com/wendyLoverQ/elya-mini-app-skill` and record the commit. The running host's `window.elyaPet.protocol` determines available capabilities. Report specific API or field differences; do not invent support or add compatibility with older protocols. Keep this public Skill and its author documentation in English. Localize the resulting app as requested.
 
+The current host accepts 40 language codes for manifest text maps. Use the exact `locales` list in `assets/mini-app-protocol.json` and validate with the supplied schemas. Translate visible text while preserving setting keys, option values, API names, paths, and interpolation variables.
+
 ## 1. Understand the product
 
 Establish the desired functionality, desktop appearance, interactions, and existing project or assets. Reuse information already supplied. Ask only about gaps that affect implementation; proceed when the information is sufficient.
