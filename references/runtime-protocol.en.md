@@ -297,6 +297,8 @@ The protocol permits independent `bubble` and `voice` combinations, but product 
 
 The bubble anchor uses program viewport coordinates and must remain inside `0..viewport.width` and `0..viewport.height`. Animated pets may continuously submit updated anchors. The host reuses the existing bubble queue, lifetime, and follow smoothing without changing Alpha anchoring for other resource types. Passing `null` restores the default top-center viewport anchor. DOM programs should derive the anchor from a stable character or head element. Canvas, WebGL, and frame animations should reuse their own scene data instead of reading the full GPU framebuffer for every bubble update.
 
+The same anchor positions Elya's chat reply bubbles and messages requested through `showHostMessage`. The Host maps it through the currently rendered Mini App iframe and its visual scale. Apps do not need to render duplicate chat reply bubbles or receive chat content to position them.
+
 ### 7.6 Host message request
 
 A Mini APP can request Elya to show a controlled host message via `showHostMessage`. This API only displays text provided by the Mini APP itself; it does not expose chat, Core, or any IPC.
