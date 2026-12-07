@@ -53,6 +53,8 @@ Use `setBubbleAnchor` in app viewport coordinates for Elya-rendered messages. In
 
 Design the viewport independently from host visualScale. Obtain absolute desktop position, monitor work areas, and edge distances through authorized `placement` results rather than DOM or Electron coordinates.
 
+For scenes with transparent margins or controls around a character, select the character's viewport CSS rectangle with `placement.setBounds`. Position and edge distances then refer to that rectangle, while movement still moves the entire instance. Reapply the selection after reconnecting; use `null` to restore full-viewport bounds. Four-edge docking uses visible width on side edges and visible height on top/bottom edges. Use `boundary: "none"` only when the app deliberately needs to cross work-area edges; the default is `"work-area"`. Await `animateBy` and inspect `motion`: `"cancelled"` is an interrupted action, not arrival. Cancel dependent animation tasks and never continue an obsolete action after a drag or replacement.
+
 Placement is supported by the native Core platform port on Windows and macOS. Its top-left desktop coordinates use Windows pixels or Mac desktop points, not Retina backing pixels. Mac work areas exclude the menu bar and Dock. Supply local CSS rectangles, apply the returned local targets, and treat `displayId` as an opaque host identity.
 
 For placement failures, inspect the stable `error.code`. `WEB_PET_PLACEMENT_INVALID` means invalid request parameters; host execution failures and excess pending placement requests use `WEB_PET_RUNTIME_ERROR`. Handle denial and timeout with their specific codes.

@@ -486,34 +486,45 @@
       "permission": "hostPlacement"
     },
     {
-      "path": "placement.moveTo",
-      "signature": "({x,y}) => Promise<ElyaPetPlacementState>",
+      "path": "placement.setBounds",
+      "signature": "(bounds:ElyaPetRectangle|null) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "以宿主原生桌面单位移动当前实例；Core 平台层映射并裁剪到目标显示器工作区，返回实际结果。Windows 使用原生像素，macOS 使用桌面点，工作区扣除菜单栏和 Dock。需 `hostPlacement` 权限。",
-        "en": "Moves this instance in native desktop units. The Core platform port maps and clamps it to the target display work area and returns the effective state. Windows uses native pixels; macOS uses desktop points with the menu bar and Dock excluded from the work area. Requires `hostPlacement`."
+        "zh-CN": "选择视口内用于位置、边缘距离、裁剪和停靠的主体 CSS 矩形；移动仍作用于整个实例。矩形必须完全在当前视口内，null 恢复完整视口。连接重建或视口缩小至无法容纳主体时恢复完整视口；修改主体取消移动并清除停靠。需 hostPlacement。",
+        "en": "Selects a local CSS rectangle within the current viewport for position, edge distances, clamping and docking; movement still moves the entire instance. The rectangle must fit inside the viewport; null restores the full viewport. Reconnection or shrinking the viewport past the rectangle resets it to the full viewport. Bounds changes cancel motion and clear docking. Requires hostPlacement."
+      },
+      "group": "placement",
+      "permission": "hostPlacement"
+    },
+    {
+      "path": "placement.moveTo",
+      "signature": "({x,y,boundary?:'work-area'|'none'}) => Promise<ElyaPetPlacementState>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "设置所选主体矩形左上角的原生桌面坐标。boundary 默认 work-area，Core 按主体裁剪到目标显示器工作区；显式 none 保留越界目标。Windows 使用原生像素，macOS 使用桌面点。需 hostPlacement。",
+        "en": "Sets the selected placement rectangle's native desktop top-left coordinates. boundary defaults to work-area, which clamps the rectangle to the target display work area; explicit none retains targets outside that area. Windows uses native pixels and macOS uses desktop points. Requires hostPlacement."
       },
       "group": "placement",
       "permission": "hostPlacement"
     },
     {
       "path": "placement.moveBy",
-      "signature": "({x,y}) => Promise<ElyaPetPlacementState>",
+      "signature": "({x,y,boundary?:'work-area'|'none'}) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "相对移动当前实例；宿主裁剪并返回实际结果。需 `hostPlacement` 权限。",
-        "en": "Moves this instance relatively. The Host clamps and returns the effective state. Requires `hostPlacement`."
+        "zh-CN": "按原生桌面增量移动整个实例。boundary 默认 work-area，显式 none 可越过工作区边缘；返回所选主体的实际位置。需 hostPlacement。",
+        "en": "Moves the entire instance by native desktop deltas. boundary defaults to work-area; explicit none permits crossing work-area edges. Returns the selected placement rectangle's effective state. Requires hostPlacement."
       },
       "group": "placement",
       "permission": "hostPlacement"
     },
     {
       "path": "placement.dock",
-      "signature": "({edge:'left'|'right',visibleExtent:number,offset?:number}) => Promise<ElyaPetPlacementState>",
+      "signature": "({edge:'left'|'right'|'top'|'bottom',visibleExtent:number,offset?:number}) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "将实例受控停靠到当前工作区左/右边缘之外；Core 原生平台层选择当前显示器，把 `visibleExtent` 裁剪到实例宽度内，并裁剪纵向偏移。返回状态包含实际 `dock`。需 `hostPlacement` 权限。",
-        "en": "Docks the instance partly beyond the current work-area edge. The Core native platform port selects the display, clamps `visibleExtent` to the instance width and clamps the vertical offset. The returned state includes the effective `dock`. Requires `hostPlacement`."
+        "zh-CN": "将所选主体停靠到当前工作区四边之一。visibleExtent 为原生单位的可见长度，左右按宽度、上下按高度裁剪；offset 为沿边缘方向的相对偏移并裁剪到工作区。返回实际 dock。需 hostPlacement。",
+        "en": "Docks the selected placement rectangle at any of the four current work-area edges. visibleExtent is a native visible length, clamped to width for side edges or height for top/bottom. offset is a relative tangent-axis delta clamped to the work area. Returns the effective dock. Requires hostPlacement."
       },
       "group": "placement",
       "permission": "hostPlacement"
@@ -531,11 +542,11 @@
     },
     {
       "path": "placement.animateBy",
-      "signature": "({x,y,duration,easing?:'linear'|'ease-in-out'}) => Promise<ElyaPetPlacementState>",
+      "signature": "({x,y,duration,easing?:'linear'|'ease-in-out',boundary?:'work-area'|'none'}) => Promise<ElyaPetMotionResult>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "先由 Core 原生平台层一次解析并裁剪最终目标，再由宿主平滑移动到该实际目标。时长范围 16–30,000 毫秒。已停靠时，水平增量为 0 的移动保留当前边缘与可见宽度，使纵向攀爬持续贴边；非零水平移动退出停靠。需 `hostPlacement` 权限。",
-        "en": "Resolves and clamps the final target through the Core native platform port once, then lets the Host animate to that effective target. Duration is 16–30,000 ms. While docked, a zero-horizontal motion preserves the current edge and visible extent so vertical climbing remains attached; non-zero horizontal motion exits docking. Requires `hostPlacement`."
+        "zh-CN": "Core 解析目标后由宿主平滑移动，duration 16–30,000ms，boundary 默认 work-area，可显式 none。沿停靠边缘移动保留停靠，法向移动退出。结果含 motion=completed 或 cancelled；拖动、替换、停止、主体或呈现变化均取消，取消不代表到达目标。连接销毁停止移动并拒绝未完成请求。需 hostPlacement。",
+        "en": "The Host animates to the Core-resolved target for 16–30,000ms. boundary defaults to work-area; none explicitly permits crossing edges. Tangent-only motion preserves docking; normal-axis motion exits it. Results include motion=completed or cancelled. Dragging, replacement, stopping, bounds or presentation changes cancel motion; cancellation does not mean arrival. Disposing the connection stops motion and rejects pending requests. Requires hostPlacement."
       },
       "group": "placement",
       "permission": "hostPlacement"
