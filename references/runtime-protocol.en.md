@@ -133,14 +133,16 @@ The complete `window.elyaPet` public API:
 | `storage.keys` | `() => Promise<string[]>` | Yes | — | Return all keys |
 | `settings` | `readonly Record<string, string \| boolean \| number>` | Yes | — | Current unified settings snapshot; defaults are available after connect |
 | `onSettingsChange` | `(callback \| null) => void` | Yes | — | Register settings callback; immediately receives the current snapshot |
-| `setHostPresentation` | `({bubble, voice}) => void` | Yes | — | Set bubble/voice presentation preference |
+| `setHostPresentation` | `({bubble, voice, bubbleOwner?}) => void` | Yes | — | Set independent text/voice switches and select host or app bubble rendering (host by default) |
+| `onHostBubble` | `(callback \| null) => void` | Yes | — | Receive the current instance's app-rendered bubble projection; replay on registration, null clears it; no message history |
+| `dismissHostBubble` | `(messageId) => void` | No | — | Request dismissal of the current app-rendered host bubble and its audio; stale message IDs do not affect newer messages |
 | `setPresentationPolicy` | `(WebPetPresentationPolicy) => void` | Yes | — | Submit runtime presentation policy |
 | `onPresentationChange` | `(callback \| null) => void` | Yes | — | Register presentation state callback; immediately replays current state on registration |
 | `setBubbleAnchor` | `({x,y} \| null) => void` | Yes | — | Set bubble anchor |
 | `onDispose` | `(callback \| null) => void` | Yes | — | Register dispose callback |
 | `onReaction` | `((event: Readonly<ElyaPetReactionEvent>) => void) \| null => void` | Yes | — | Registers a Reaction event callback. If Runtime is ready but APP has not registered a callback, only the latest pending Reaction is saved; delivered and cleared on first registration. Pass null to unregister. |
 | `onLifecycle` | `((state: Readonly<ElyaPetLifecycleState>) => void) \| null => void` | Yes | — | Registers a lifecycle event callback. Events are dropped (not cached) when no callback is registered. Pass null to unregister. |
-| `showHostMessage` | `(ElyaHostMessageRequest) => Promise<ElyaHostMessageResult>` | No | — | Request the host to show a controlled message (bubble or bubble+voice). Requires handshake completion. |
+| `showHostMessage` | `(ElyaHostMessageRequest) => Promise<ElyaHostMessageResult>` | No | — | Request text, text with voice, or voice only; text follows bubbleOwner. Requires handshake completion. |
 | `clipboard.writeText` | `(string) => Promise<void>` | No | clipboardWrite | Writes to the system clipboard. Requires `clipboardWrite` permission declared in manifest and approved by user; `clipboard` is `undefined` when unauthorized. Max 10,000 characters per call. |
 | `network.fetch` | `(ElyaNetworkRequest) => Promise<ElyaNetworkResponse>` | No | networkAccess | Controlled HTTPS request. Requires enabled `networkAccess`; `network` is `undefined` when unauthorized. |
 | `invalidateInteractionSurface` | `() => void` | Yes | — | Mark interaction surface invalid, triggers re-collection on next frame |
@@ -293,15 +295,43 @@ window.elyaPet.setBubbleAnchor({ x: 180, y: 64 })
 
 Setting `bubble` or `voice` to `false` stops Elya from showing host bubbles or playing host speech for that pet. This is temporary presentation state for the running instance, not persisted business data; it resets to `true` after iframe disconnection or resource switching.
 
-The protocol permits independent `bubble` and `voice` combinations, but product recommendations must follow the user's needs. Pure tools that do not need host messages may disable both. When communicating messages to the user, keep the bubble by default and treat speech as an optional enhancement. Recommend `bubble: false, voice: true` only when the user explicitly requests voice-only output without text. This is development guidance, not a mandatory runtime validation rule.
+Text and voice are independent choices. `bubble: true` enables message text; optional `bubbleOwner` selects `"host"` (the default) or `"app"`. `bubble: false` disables host message text in both renderers. `voice` independently enables speech. Apps may expose these choices through manifest settings rather than hard-code one combination.
+
+Register `onHostBubble` before selecting app rendering:
+
+```js
+window.elyaPet.onHostBubble((bubble) => {
+  // bubble is null when cleared; otherwise render bubble.text using the app's own UI.
+  renderOwnBubble(bubble)
+})
+window.elyaPet.setHostPresentation({ bubble: true, voice: true, bubbleOwner: 'app' })
+// Select Elya's renderer instead:
+// window.elyaPet.setHostPresentation({ bubble: true, voice: false, bubbleOwner: 'host' })
+```
+
+`onHostBubble` receives only the current instance's selected, visible message projection:
+
+```ts
+interface ElyaHostBubble {
+  messageId: string
+  text: string
+  kind: 'error' | 'reminder' | 'speech' | 'conversation' | 'feedback' | 'processing' | 'status'
+  expiresAt: number // Unix time in milliseconds; the Host remains authoritative.
+  held: boolean   // Speech or live conversation currently holds the message.
+}
+```
+
+The Host owns the queue, priority, lifetime and audio synchronization for both renderers. App mode replaces Elya's bubble drawing and receives AI replies, reminders and Mini App-requested messages through the same callback. Registration replays the current projection; `null` clears it. No conversation history, character memories, Core identifiers or other instances' messages are exposed. Render text safely and update interaction regions for the visible bubble. Do not run a separate expiry timer for host projections: clear when the Host sends `null`.
+
+Call `dismissHostBubble(bubble.messageId)` to request dismissal and stop the current bubble's audio; wait for the clear callback. A stale ID cannot dismiss a newer bubble. Switch to host rendering before calling `onHostBubble(null)`. Selecting app rendering without a callback throws `TypeError`; there is no automatic renderer fallback. Switching away, disabling text and disposal clear the app projection.
 
 The bubble anchor uses program viewport coordinates and must remain inside `0..viewport.width` and `0..viewport.height`. Animated pets may continuously submit updated anchors. The host reuses the existing bubble queue, lifetime, and follow smoothing without changing Alpha anchoring for other resource types. Passing `null` restores the default top-center viewport anchor. DOM programs should derive the anchor from a stable character or head element. Canvas, WebGL, and frame animations should reuse their own scene data instead of reading the full GPU framebuffer for every bubble update.
 
-The same anchor positions Elya's chat reply bubbles and messages requested through `showHostMessage`. The Host maps it through the currently rendered Mini App iframe and its visual scale. Apps do not need to render duplicate chat reply bubbles or receive chat content to position them.
+The same anchor positions Elya-rendered chat reply bubbles and messages requested through `showHostMessage`. The Host maps it through the currently rendered Mini App iframe and its visual scale. In app mode the app positions its own bubble using its scene geometry and the optional display callback, without accessing private chat APIs.
 
 ### 7.6 Host message request
 
-A Mini APP can request Elya to show a controlled host message via `showHostMessage`. This API only displays text provided by the Mini APP itself; it does not expose chat, Core, or any IPC.
+A Mini APP can request Elya to display or speak a controlled message via `showHostMessage`. It accepts text provided by the Mini APP itself, with no conversation-history, Core or arbitrary IPC access. Text follows the selected `bubbleOwner`; `presentation: 'voice'` only plays speech and does not depend on the text switch.
 
 ```js
 const result = await window.elyaPet.showHostMessage({
@@ -315,7 +345,7 @@ Request type:
 ```typescript
 interface ElyaHostMessageRequest {
   text: string
-  presentation: 'bubble' | 'bubble-and-voice'
+  presentation: 'bubble' | 'bubble-and-voice' | 'voice'
 }
 ```
 
@@ -333,13 +363,13 @@ Delivery semantics and limits:
 - **Text validation**: Empty or whitespace-only `text` returns `text-empty`; exceeding 500 characters returns `text-too-long`.
 - **Rate limiting**: At least 2 seconds must elapse between accepted requests, otherwise returns `rate-limited`.
 - **Queue limit**: At most 3 concurrent in-flight requests; excess returns `queue-full`.
-- **Bubble disabled**: Returns `bubble-disabled` when the APP has disabled host bubbles via `setHostPresentation({ bubble: false })`.
-- **Voice disabled**: Returns `voice-disabled` when `bubble-and-voice` is requested but the APP has disabled voice.
-- **Voice unavailable**: For `bubble-and-voice`, the host first attempts TTS synthesis and playback; if synthesis or playback fails, returns `voice-unavailable` without silently falling back to bubble-only.
+- **Text disabled**: `bubble` and `bubble-and-voice` return `bubble-disabled` when message text is disabled. `voice` remains available independently.
+- **Voice disabled**: `voice` and `bubble-and-voice` return `voice-disabled` when speech is disabled.
+- **Voice unavailable**: Voice requests first attempt TTS synthesis and playback; if either fails, return `voice-unavailable` without silently changing the requested mode.
 - **Host failure**: A host execution failure unrelated to voice availability returns `host-error`; it is not mislabeled as `voice-unavailable`.
 - **Timeout**: A request that does not receive a host response within 30 seconds is rejected with error code `WEB_PET_HOST_MESSAGE_TIMEOUT`.
 - **Reconnection**: On iframe reconnection, all pending requests are rejected.
-- **Bubble display**: After a request is accepted, the host displays the text through the existing bubble queue. In `bubble-and-voice` mode, the bubble remains visible for the duration of speech playback.
+- **Message display**: Accepted text uses the existing queue and the chosen renderer. `bubble-and-voice` holds the text for speech playback; `voice` creates no text bubble.
 
 ### 7.7 Explicit Permissions
 

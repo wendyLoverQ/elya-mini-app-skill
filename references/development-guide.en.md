@@ -39,7 +39,7 @@ The plan must state the runtime technology, interaction ownership, InteractionSu
 ## Implementation requirements
 
 <!-- mini-app:entry-points:start -->
-Public entry points generated from the unified catalog: `protocolVersion`, `presentationState`, `storage`, `settings`, `onSettingsChange`, `setHostPresentation`, `setPresentationPolicy`, `onPresentationChange`, `setBubbleAnchor`, `onDispose`, `onReaction`, `onLifecycle`, `showHostMessage`, `clipboard`, `network`, `invalidateInteractionSurface`, `setInteractionSurface`, `onPetStatus`, `onDragGesture`, `onChatStatus`, `requestHostAction`, `placement`, `onInstanceEvent`, `sendInstanceEvent`, `protocol`, `whenReady`, `permissions`, `onPermissionsChange`, `displayInputs`
+Public entry points generated from the unified catalog: `protocolVersion`, `presentationState`, `storage`, `settings`, `onSettingsChange`, `setHostPresentation`, `onHostBubble`, `dismissHostBubble`, `setPresentationPolicy`, `onPresentationChange`, `setBubbleAnchor`, `onDispose`, `onReaction`, `onLifecycle`, `showHostMessage`, `clipboard`, `network`, `invalidateInteractionSurface`, `setInteractionSurface`, `onPetStatus`, `onDragGesture`, `onChatStatus`, `requestHostAction`, `placement`, `onInstanceEvent`, `sendInstanceEvent`, `protocol`, `whenReady`, `permissions`, `onPermissionsChange`, `displayInputs`
 <!-- mini-app:entry-points:end -->
 
 - Use only Elya's injected `window.elyaPet` and declarative markers. Never replace it or rebuild Elya’s Host handshake, internal channel, drag protocol, hit collector, or storage protocol. This does not restrict APP-owned Workers or MessageChannel connections.

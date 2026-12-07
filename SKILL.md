@@ -47,7 +47,9 @@ For DOM content, prefer `data-elya-hit="drag"` and `data-elya-hit="interactive"`
 
 Separate internal controls from host dragging. An explicit `hostGestures` value is the complete allowlist; use only `move`, `scale-wheel`, and `scale-hold`, and include `move` when movement is needed. Reserve Ctrl+left-button interactions for app controls such as camera rotation. Use actual `onDragGesture`, Reaction, and lifecycle events instead of fixed delays.
 
-Use `setBubbleAnchor` in app viewport coordinates to position Elya's chat reply bubbles and app-provided host messages. The Host follows the rendered iframe and visual scale; apps must not duplicate chat reply bubbles or request private chat content to position them.
+Choose host-message presentation through `setHostPresentation`: `bubble` and `voice` are independent switches; optional `bubbleOwner` selects `"host"` (default) or `"app"`. Register `onHostBubble` before selecting app rendering. The callback supplies only the current instance's visible message projection, including AI replies; `null` clears it. The Host still owns queue, priority, lifetime and audio synchronization. Apps render safely, update hit regions and may request closure through `dismissHostBubble(messageId)`. Do not fetch private chat history or run separate expiry timers for host projections. Expose rendering and voice choices through settings when useful.
+
+Use `setBubbleAnchor` in app viewport coordinates for Elya-rendered messages. In app mode, position the app's own bubble from its scene geometry. `showHostMessage` requests app-provided text or speech: `bubble`, `bubble-and-voice`, or `voice` only. The last mode works independently of the text switch. Handle explicit failures without changing the requested mode.
 
 Design the viewport independently from host visualScale. Obtain absolute desktop position, monitor work areas, and edge distances through authorized `placement` results rather than DOM or Electron coordinates.
 
