@@ -31,7 +31,7 @@ Briefly describe the visual scope, interaction responsibilities, state persisten
 
 ## 2. Create a complete author project
 
-Use the user's requested directory, or create a separate Mini App directory outside the Elya repository. Deliver runtime resources rather than changes to the Elya host.
+Follow the user's author-directory convention. For this Elya project, create and edit each app in its own subdirectory of `../MiniApp/`, alongside the Elya checkout. Initialize that directory from `https://github.com/wendyLoverQ/ElyaMiniApp.git`; for an existing checkout, verify the remote and pull with `git pull --ff-only` while preserving local changes. Deliver runtime resources rather than changes to the Elya host.
 
 Include `manifest.json`, an HTML entry point, a real preview image, and every required asset. Validate a simple `type: "web-pet"` manifest against its schema. Use valid relative paths for `entry`, `preview`, and packaged resources; do not reference developer-specific absolute paths or missing files.
 
@@ -81,8 +81,12 @@ Do not substitute `localStorage`, SQLite, or side-channel files for host persist
 
 Run minimal static checks relevant to the app: manifest schema, TypeScript, resource paths, permissions, presentation, and state contracts. Valid JSON alone does not prove usability.
 
-When installation or execution is requested, use the running Elya application's bundled CLI or official application interfaces. Read CLI `--help`, inspect assets with `detect skin`, and import with `import skin`. Use `get skin` to obtain the actual type and ID, then bind or update the pet as requested. Use real paths for this machine. Do not modify databases or start a second Core.
+After every creation, adaptation, modification, or update, directly import the latest complete app into the user's currently running Elya process with its bundled `elya-cli` before reporting delivery complete. CLI import is a required delivery step, not conditional on a separate installation request. Proceed under the user's authorization for this workflow without asking again to import the app.
 
-Validate transparent click-through, dragging versus internal controls, scaling, permissions, callbacks, and error handling. For storage, check switching, refresh and restart restoration, and resource/instance sharing or isolation. Check only capabilities this app uses.
+Read `elya-cli --help`, inspect the actual app folder with `elya-cli detect skin <sources.json> --json`, then import it with `elya-cli import skin <skin.json> --json` using the current CLI contract and real absolute paths. For an update, import the newly built version again. Inspect the response for a nonempty `items` result, obtain the returned resource ID, and use `elya-cli get skin <skin-id> --json` to confirm the intended app was imported as `web-pet`. Bind or update a pet only when requested.
 
-Deliver the complete importable folder and necessary usage instructions. Distinguish static checks, actual import, and desktop interaction results. Mark unperformed checks as unverified. Resolve missing assets, functionality, or evidence rather than presenting a plan, empty template, or successful command as a finished app.
+Target the existing Elya process and its active data channel. Do not edit databases, copy files into installed resource directories, or start a second Elya/Core process to substitute for CLI import. If the process is unavailable or import fails, report the exact blocker and keep delivery incomplete until import succeeds; a generated folder or an import command alone is not completed delivery.
+
+Run desktop interaction and persistence checks only when the user requests them. Check only capabilities this app uses, such as transparent click-through, dragging versus controls, scaling, permissions, callbacks, error handling, and storage restoration or scope isolation.
+
+Deliver the complete app folder, the successful import result with its resource ID, and necessary usage instructions. Distinguish static checks, actual import, and desktop interaction results. Mark unperformed checks as unverified.
