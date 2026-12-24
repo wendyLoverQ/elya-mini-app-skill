@@ -67,6 +67,118 @@
     {
       "id": "displayInputControl",
       "defaultGranted": false
+    },
+    {
+      "id": "keyboardActivity",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardW",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardA",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardS",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardD",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardLeft",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardRight",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardUp",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardDown",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardSpace",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardShift",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardCtrl",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardAlt",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardEnter",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardEsc",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardTab",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF1",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF2",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF3",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF4",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF5",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF6",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF7",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF8",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF9",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF10",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF11",
+      "defaultGranted": false
+    },
+    {
+      "id": "keyboardF12",
+      "defaultGranted": false
     }
   ],
   "errorCodes": [
@@ -703,6 +815,17 @@
       "description": {
         "zh-CN": "切换显示器实际报告的输入源；commandSent 不保证画面已切换。",
         "en": "Switch to an input reported by the monitor; commandSent does not confirm that the displayed image switched."
+      }
+    },
+    {
+      "path": "onKeyboard",
+      "group": "events",
+      "permission": null,
+      "beforeReady": true,
+      "signature": "(callback: ((frame: ElyaKeyboardFrame) => void) | null) => void",
+      "description": {
+        "zh-CN": "订阅 Windows 全局按键反馈。仅发送用户批准的控制键和统计，传 null 取消。",
+        "en": "Subscribe to Windows background keyboard feedback. Only approved controls and statistics are delivered. Pass null to unsubscribe."
       }
     }
   ]
