@@ -176,7 +176,7 @@ The complete `window.elyaPet` public API:
 | `onPermissionsChange` | `((permissions: readonly WebPetPermission[]) => void) \| null => void` | Yes | — | Subscribe to permission changes with immediate replay; pass null to unregister. |
 | `displayInputs.list` | `() => Promise<{ monitors: readonly ElyaDisplayInputMonitor[] }>` | No | displayInputControl | Read system-reported monitors and actual input sources. Requires user permission; hardware support is determined by the result. |
 | `displayInputs.set` | `({monitorId: string, input: number}) => Promise<ElyaDisplayInputSwitchResult>` | No | displayInputControl | Switch to an input reported by the monitor; commandSent does not confirm that the displayed image switched. |
-| `onKeyboard` | `(callback: ((frame: ElyaKeyboardFrame) => void) \| null) => void` | Yes | — | Subscribe to Windows background keyboard feedback. Only approved controls and statistics are delivered. Pass null to unsubscribe. |
+| `onKeyboard` | `(callback: ((frame: ElyaKeyboardFrame) => void) \| null) => void` | Yes | — | Subscribe to background keyboard feedback on Windows and macOS. Only approved controls and statistics are delivered. Pass null to unsubscribe. |
 <!-- mini-app:api:end -->
 
 API behavior notes:
@@ -688,9 +688,9 @@ Declare `displayInputControl` and obtain explicit user approval in resource deta
 - Only one pending request per instance; SDK timeout is 35 seconds. Reconnection rejects old requests. Error codes: `WEB_PET_DISPLAY_DENIED`, `WEB_PET_DISPLAY_UNAVAILABLE`, `WEB_PET_DISPLAY_FAILED`, `WEB_PET_DISPLAY_INVALID`, `WEB_PET_DISPLAY_TIMEOUT`, `WEB_PET_DISPLAY_RATE_LIMIT`.
 - Windows uses the Core Win32 DDC/CI adapter. macOS currently supports Apple Silicon external IOKit display services. The monitor and any Type-C/HDMI dock or adapter must pass DDC/CI; unsupported connections fail explicitly. No arbitrary VCP commands, shell access, native handles, files, or cross-computer networking are exposed.
 
-### Background keyboard feedback (Windows)
+### Background keyboard feedback (Windows and macOS)
 
-Declare the required permissions in `appearance.webPet.permissions`, for example `["keyboardActivity", "keyboardW", "keyboardShift"]`. Each is off by default and is independently revocable in resource details. Feedback works without focus and with click-through enabled. It never consumes input. Other platforms report `unavailable` when authorized.
+Declare the required permissions in `appearance.webPet.permissions`, for example `["keyboardActivity", "keyboardW", "keyboardShift"]`. Each is off by default and is independently revocable in resource details. Feedback works without focus and with click-through enabled. It never consumes input. On macOS the first authorized subscription also requests system Input Monitoring permission. Denial, revocation or a disabled event tap returns `unavailable`. After changing access in System Settings → Privacy & Security → Input Monitoring, restart the app if prompted or unsubscribe and subscribe again. Option maps to `Alt`, Control to `Ctrl`. Command has no named grant. The W/A/S/D controls use physical US key positions. Media actions on the function row only report F1–F12 when macOS delivers a function key event. Secure input may suppress events.
 
 Use `window.elyaPet.onKeyboard(frame => { /* render frame.held and frame.changes */ })` to register one callback, even before ready. Passing `null` unsubscribes. A new callback replaces the previous one. Use the following fields.
 

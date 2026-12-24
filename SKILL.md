@@ -7,7 +7,7 @@ description: Build or adapt Elya Mini Apps using public runtime, manifest, inter
 
 Build a complete Mini App that can be imported into Elya. It may be a character, desktop utility, timer, game, player, or another browser program. Adapt existing projects when appropriate. Choose an implementation from the user's product requirements; do not force a website template or ask the user to select framework terminology.
 
-For background keyboard reactions on Windows, use `onKeyboard` with explicit per-control grants or anonymous activity statistics. Follow the runtime contract for revocation and reset behavior.
+For background keyboard reactions on Windows and macOS (requires Input Monitoring on Mac), use `onKeyboard` with explicit per-control grants or anonymous activity statistics. Follow the runtime contract for revocation and reset behavior.
 
 ## Read the current contracts
 

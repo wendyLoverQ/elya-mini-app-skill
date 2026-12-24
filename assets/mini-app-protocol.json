@@ -824,8 +824,8 @@
       "beforeReady": true,
       "signature": "(callback: ((frame: ElyaKeyboardFrame) => void) | null) => void",
       "description": {
-        "zh-CN": "订阅 Windows 全局按键反馈。仅发送用户批准的控制键和统计，传 null 取消。",
-        "en": "Subscribe to Windows background keyboard feedback. Only approved controls and statistics are delivered. Pass null to unsubscribe."
+        "zh-CN": "订阅 Windows 和 macOS 全局按键反馈。仅发送用户批准的控制键和统计，传 null 取消。",
+        "en": "Subscribe to background keyboard feedback on Windows and macOS. Only approved controls and statistics are delivered. Pass null to unsubscribe."
       }
     }
   ]
