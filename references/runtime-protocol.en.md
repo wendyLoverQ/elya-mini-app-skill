@@ -422,6 +422,10 @@ Unified packages declare permissions in `appearance.webPet.permissions`; simple 
 
 The Host exposes only permissions actually declared by the manifest. Default grants for basic permissions never override an explicit stored denial, and users may grant or revoke permissions from resource details at any time. Authors must handle absent or rejected capabilities: `clipboard`, `network`, or `placement` is `undefined`; host-action, network, placement, and instance-event requests reject with `WEB_PET_HOST_ACTION_DENIED`, `WEB_PET_NETWORK_DENIED`, `WEB_PET_PLACEMENT_DENIED`, and `WEB_PET_INSTANCE_EVENT_DENIED`. Instances without granted `instanceEvents` do not receive instance events.
 
+Permission declarations and permission grants are separate. Imports and Workshop package registration preserve syntactically valid declarations even when the current Host does not implement them; neither a local denial nor unavailable hardware is an installation prerequisite. Declarations contain at most 64 distinct names, each 1–64 ASCII letters/digits starting with a lowercase letter. Invalid types, names and duplicates still reject the package. Network declaration/origin checks remain mandatory.
+
+Unsupported declarations appear disabled in resource details. Core reports them with `supported: false`, `granted: false` and `grantedAt: null`, including when a stored state mentions a prior grant. They cannot be enabled or invoked and are excluded from executable Runtime capability projections. This does not add APIs or automatically grant permissions. `window.elyaPet.protocol.permissions` remains the supported capability catalog; `window.elyaPet.permissions` contains only currently granted supported capabilities. Handle unsupported capabilities explicitly without discarding their manifest declarations or pretending the affected feature works.
+
 ### 7.8 Limited Elya integration
 
 These capabilities expose only the listed states and actions. They do not expose chat content, message history, model information, Core, arbitrary IPC, host files, or cross-resource data. Network access is limited to the controlled proxy.
@@ -527,7 +531,7 @@ Programs must not use SQLite, filesystem access, Electron IPC, or `localStorage`
 
 Values must be JSON. Keys are limited to 128 UTF-8 bytes, values to 64 KB, and each scope to 1000 keys and 1 MB. Mutations are limited to 120 per minute. Identity, scope, and the local storage namespace are host-owned; the iframe cannot select another resource or obtain a real path.
 
-`appearance.webPet.storageScope` is `resource` by default, sharing data across all instances of the resource. `instance` isolates each pet instance with a trusted host `PetId`. Elya owns the physical location and identity isolation; authors cannot obtain real paths, select another resource, or scan other instances. Package updates and reimports preserve managed data. Deleting the full Mini APP resource removes its data and permission record; deleting one instance does not delete resource-scoped data.
+`appearance.webPet.storageScope` is `resource` by default, sharing data across all instances of the resource. `instance` isolates each pet instance with a trusted host `PetId`. Elya owns the physical location and identity isolation; authors cannot obtain real paths, select another resource, or scan other instances. The update delivery workflow deletes the old resource and imports a new version with a new identity. Deleting the full Mini APP resource removes its data and permission record; do not assume the new import retains old saves. Deleting one instance does not delete resource-scoped data.
 
 Programs have these mandatory persistence responsibilities:
 
@@ -544,6 +548,8 @@ The following limits are enforced by the implementation and match code constants
 <!-- mini-app:limits:start -->
 | Limit | Value |
 | --- | --- |
+| `permissionDeclarations.maxCount` | 64 |
+| `permissionDeclarations.maxNameLength` | 64 |
 | `interaction.maxRegions` | 2048 |
 | `interaction.maxPolygonPoints` | 256 |
 | `interaction.maxCoordinate` | 100000 |
@@ -672,11 +678,13 @@ Test only capabilities used by this APP:
 2. Viewport resizing, visual scaling, and region host gestures follow manifest policy. Dynamic InteractionSurface updates do not cause obvious input lag or sustained high CPU use.
 3. Host bubbles, speech, Reaction, lifecycle, and status callbacks are tested when used, including unavailable capability, unknown value, and failure handling.
 4. Restricted permissions declare only what is needed. Allow, deny, revoke, timeout, and rate-limit outcomes are handled explicitly.
-5. Persistent APPs verify resource switching, iframe refresh, Elya restart, `resource`/`instance` sharing or isolation, and restoration after package update or reimport.
+5. Persistent APPs verify resource switching, iframe refresh, Elya restart, and `resource`/`instance` sharing or isolation. Deleting and reimporting an APP creates a new resource with fresh managed storage.
 6. Simulated or real read, write, or Runtime failures are reported explicitly and never appear as success.
 7. Both folder and ZIP import directly with correct root structure, manifest, entry point, preview, and relative assets.
 
-Report static checks, packaging/import, and real desktop interaction separately. Mark anything not actually executed as unverified; builds and static checks do not replace real desktop acceptance.
+Report static checks, old-resource deletion or confirmed absence, the new import and resource ID, and real desktop interaction separately. Mark anything not actually executed as unverified; builds and static checks do not replace real desktop acceptance.
+
+For an existing APP update, read the bundled CLI help and validate the complete new folder with `elya-cli detect skin <sources.json> --json` before deletion. Confirm the old ID with `elya-cli get skin <old-resource-id> --json`, delete it using `elya-cli delete skin <old-resource-id> --yes --json`, and require success before running `elya-cli import skin <skin.json> --json`. If that exact ID explicitly returns not found, record it and proceed without deleting another resource. Require nonempty `items`, then verify the new ID and `web-pet` type with `elya-cli get skin <new-resource-id> --json`. This workflow is authorized by the modification request. Do not automatically bind the new resource to a pet.
 
 ### Display input control
 

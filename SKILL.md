@@ -71,6 +71,8 @@ For placement failures, inspect the stable `error.code`. `WEB_PET_PLACEMENT_INVA
 
 Before restricted calls, await `whenReady()`, inspect `permissions`, and handle revocation. Explicitly handle denial, connection replacement, timeouts, rate limits, and unsupported hardware. Do not mask failures with automatic retries.
 
+Installing or subscribing to a resource does not require local grants. Syntactically valid declarations for unsupported capabilities are retained, shown disabled, and never granted or exposed as executable APIs. Keep the manifest declaration, consult the supported `protocol.permissions` catalog, and explicitly disable the affected feature; do not fake success or silently switch controls. Declare at most 64 distinct names, each 1–64 ASCII letters/digits starting with a lowercase letter.
+
 Revoking `hostPlacement` cancels outstanding host motion and clears transient placement selections before notifying the resource. Stop dependent actions when permission is lost; reapply any selected actor bounds after a new grant.
 
 Declare `networkAccess` and an HTTPS origin allowlist; use `network.fetch`. Request binary images with `responseType: "blob"` and use the returned `blob`. Do not request unlisted origins, private networks, or host files. Display input control must use reported IDs and ports; `commandSent` does not prove that the displayed image changed.
@@ -83,12 +85,14 @@ Do not substitute `localStorage`, SQLite, or side-channel files for host persist
 
 Run minimal static checks relevant to the app: manifest schema, TypeScript, resource paths, permissions, presentation, and state contracts. Valid JSON alone does not prove usability.
 
-After every creation, adaptation, modification, or update, directly import the latest complete app into the user's currently running Elya process with its bundled `elya-cli` before reporting delivery complete. CLI import is a required delivery step, not conditional on a separate installation request. Proceed under the user's authorization for this workflow without asking again to import the app.
+Import a new app into the user's currently running Elya process with its bundled `elya-cli`. For an existing app, prepare and validate the complete revised app, delete the old resource through the CLI, then import the new version. Do not leave the old version as a duplicate. Deletion and import are authorized by the creation or modification request; do not ask again.
 
-Read `elya-cli --help`, inspect the actual app folder with `elya-cli detect skin <sources.json> --json`, then import it with `elya-cli import skin <skin.json> --json` using the current CLI contract and real absolute paths. For an update, import the newly built version again. Inspect the response for a nonempty `items` result, obtain the returned resource ID, and use `elya-cli get skin <skin-id> --json` to confirm the intended app was imported as `web-pet`. Bind or update a pet only when requested.
+Read `elya-cli --help` and inspect the new app folder with `elya-cli detect skin <sources.json> --json` before deleting anything. For an existing app, identify the old resource with `elya-cli get skin <old-resource-id> --json`, then run `elya-cli delete skin <old-resource-id> --yes --json` and require successful deletion. If that exact ID explicitly returns not found, record it and proceed without deleting another resource. Run `elya-cli import skin <skin.json> --json`, require nonempty `items`, and confirm the returned new ID and `web-pet` type using `elya-cli get skin <new-resource-id> --json`.
 
-Target the existing Elya process and its active data channel. Do not edit databases, copy files into installed resource directories, or start a second Elya/Core process to substitute for CLI import. If the process is unavailable or import fails, report the exact blocker and keep delivery incomplete until import succeeds; a generated folder or an import command alone is not completed delivery.
+Deleting the old resource removes its managed data and permission record. The new import has a new resource ID; do not claim preservation of the old identity, bindings, or saves. Bind or update a pet only when explicitly requested.
+
+Target the existing Elya process and its active data channel. Do not edit databases, copy files into installed resource directories, or start a second Elya/Core process as a substitute for delivery. If the process is unavailable or deletion or import fails, stop and report the exact blocker. A generated folder or an unexecuted command alone is not completed delivery.
 
 Run desktop interaction and persistence checks only when the user requests them. Check only capabilities this app uses, such as transparent click-through, dragging versus controls, scaling, permissions, callbacks, error handling, and storage restoration or scope isolation.
 
-Deliver the complete app folder, the successful import result with its resource ID, and necessary usage instructions. Distinguish static checks, actual import, and desktop interaction results. Mark unperformed checks as unverified.
+Deliver the complete app folder, the successful import result with its new resource ID, and necessary usage instructions. For an update, also report the old resource's deletion or confirmed absence. Distinguish static checks, actual delivery, and desktop interaction results. Mark unperformed checks as unverified.

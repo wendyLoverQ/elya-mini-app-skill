@@ -711,44 +711,13 @@
     "permissions": {
       "type": "array",
       "items": {
-        "enum": [
-          "clipboardWrite",
-          "hostActions",
-          "hostPlacement",
-          "instanceEvents",
-          "networkAccess",
-          "displayInputControl",
-          "keyboardActivity",
-          "keyboardW",
-          "keyboardA",
-          "keyboardS",
-          "keyboardD",
-          "keyboardLeft",
-          "keyboardRight",
-          "keyboardUp",
-          "keyboardDown",
-          "keyboardSpace",
-          "keyboardShift",
-          "keyboardCtrl",
-          "keyboardAlt",
-          "keyboardEnter",
-          "keyboardEsc",
-          "keyboardTab",
-          "keyboardF1",
-          "keyboardF2",
-          "keyboardF3",
-          "keyboardF4",
-          "keyboardF5",
-          "keyboardF6",
-          "keyboardF7",
-          "keyboardF8",
-          "keyboardF9",
-          "keyboardF10",
-          "keyboardF11",
-          "keyboardF12"
-        ]
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z][A-Za-z0-9]{0,63}(?![\\s\\S])"
       },
-      "uniqueItems": true
+      "uniqueItems": true,
+      "maxItems": 64
     },
     "network": {
       "type": "object",

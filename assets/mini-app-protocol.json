@@ -1,6 +1,10 @@
 {
   "version": 2,
   "runtime": "web-embedded-v2",
+  "permissionDeclarations": {
+    "pattern": "^[a-z][A-Za-z0-9]{0,63}(?![\\s\\S])",
+    "unsupported": "retain-disabled"
+  },
   "locales": [
     "zh-CN",
     "zh-TW",
@@ -218,6 +222,10 @@
     "WEB_PET_NETWORK_RATE_LIMIT"
   ],
   "limits": {
+    "permissionDeclarations": {
+      "maxCount": 64,
+      "maxNameLength": 64
+    },
     "interaction": {
       "maxRegions": 2048,
       "maxPolygonPoints": 256,
