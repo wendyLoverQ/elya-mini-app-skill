@@ -9,6 +9,8 @@ Build a complete Mini App that can be imported into Elya. It may be a character,
 
 For background keyboard reactions on Windows and macOS (requires Input Monitoring on Mac), use `onKeyboard` with explicit per-control grants or anonymous activity statistics. Follow the runtime contract for revocation and reset behavior.
 
+Leave trajectory and teleport effects to the host. Mark movable regions with the existing move gesture, keep interactive controls separate, and set placement bounds around the visible subject. See the runtime contract for Shift-drag and right-click behavior.
+
 ## Read the current contracts
 
 Read the references relevant to the task instead of guessing from other pet systems or older protocols:

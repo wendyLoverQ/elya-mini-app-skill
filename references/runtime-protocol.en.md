@@ -96,6 +96,8 @@ Authors must keep the InteractionSurface aligned with current visible content. H
 
 Declare draggable content with `data-elya-hit="drag"` or a region whose action is `drag`; it allows `move` by default when no gesture list is present. If `hostGestures` is explicitly set, a movable region must include `move` in the complete list. Internal buttons and other business controls should use `interactive` and expose no host gesture by default.
 
+Elya owns the trajectory of host movement. A skin can enable Shift-drag slingshot launches and random black hole teleports. The host animates the whole viewport and uses the app's placement bounds to locate the subject. A right-click on a movable region opens the pet menu unless the app consumes the context menu event or Ctrl is pressed. Keep custom controls outside movable regions. Do not move the app a second time from drag callbacks. Read the current placement after a host animation before computing absolute targets.
+
 Do not use `app-region: drag`, move the host window, or persist desktop placement yourself. Secondary-button input does not start dragging; `contextmenu` belongs to the Mini APP.
 
 ## 7. Communication
