@@ -70,6 +70,14 @@
     }
   ],
   "errorCodes": [
+    "WEB_PET_DESKTOP_INVALID",
+    "WEB_PET_DESKTOP_UNAVAILABLE",
+    "WEB_PET_DESKTOP_LIMIT",
+    "WEB_PET_DESKTOP_DENIED",
+    "WEB_PET_DESKTOP_NOT_FOUND",
+    "WEB_PET_DESKTOP_SESSION",
+    "WEB_PET_DESKTOP_CANCELLED",
+    "WEB_PET_DESKTOP_FAILED",
     "WEB_PET_DISPLAY_DENIED",
     "WEB_PET_DISPLAY_UNAVAILABLE",
     "WEB_PET_DISPLAY_FAILED",
@@ -106,6 +114,30 @@
     "WEB_PET_NETWORK_RATE_LIMIT"
   ],
   "limits": {
+    "desktop": {
+      "maxSessions": 64,
+      "maxSessionsPerResource": 16,
+      "maxPending": 16,
+      "maxTopics": 24,
+      "maxQueuedEvents": 256,
+      "sessionIdleMs": 90000,
+      "callTimeoutMs": 300000,
+      "maxWritesPerMinute": 2048,
+      "blobQuotaBytes": 209715200,
+      "blobMaxBytes": 33554432,
+      "blobChunkBytes": 262144,
+      "maxBlobs": 1024,
+      "maxFileHandles": 2048,
+      "maxSecrets": 64,
+      "maxShortcutsPerResource": 8,
+      "maxShortcuts": 32,
+      "maxSurfacesPerResource": 4,
+      "maxSurfaces": 16,
+      "maxPowerLeasesPerResource": 2,
+      "maxPowerLeases": 16,
+      "surfaceMaxWidth": 1920,
+      "surfaceMaxHeight": 1440
+    },
     "permissionDeclarations": {
       "maxCount": 64,
       "maxNameLength": 64
@@ -450,8 +482,8 @@
       "signature": "(ElyaNetworkRequest) => Promise<ElyaNetworkResponse>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "受控 HTTPS 请求。需启用 `networkAccess`；未授权时 `network` 为 `undefined`。",
-        "en": "Controlled HTTPS request. Requires enabled `networkAccess`; `network` is `undefined` when unauthorized."
+        "zh-CN": "受控 HTTPS 请求。Core 校验声明来源和宿主设置绑定；需启用 `networkAccess`，未授权时 `network` 为 `undefined`。",
+        "en": "Controlled HTTPS request. Core validates declared origins and host-setting bindings. Requires enabled `networkAccess`; `network` is `undefined` when unauthorized."
       },
       "group": "network",
       "permission": "networkAccess"
@@ -685,6 +717,39 @@
       "description": {
         "zh-CN": "注册权限变更回调，立即补发当前快照；传 null 取消注册。",
         "en": "Subscribe to permission changes with immediate replay; pass null to unregister."
+      }
+    },
+    {
+      "path": "desktop.catalog",
+      "group": "desktop",
+      "permission": null,
+      "beforeReady": false,
+      "signature": "() => Promise<{ operations: readonly ElyaDesktopCapability[] }>",
+      "description": {
+        "zh-CN": "读取当前平台桌面能力目录和类别授权状态；不可用项提供具体原因。",
+        "en": "Read current desktop operations, category authorization and platform availability reasons."
+      }
+    },
+    {
+      "path": "desktop.call",
+      "group": "desktop",
+      "permission": null,
+      "beforeReady": false,
+      "signature": "<K extends keyof ElyaDesktopOperations>(operation: K, args: ElyaDesktopOperations[K]['input'], options?: {signal?: AbortSignal}) => Promise<ElyaDesktopOperations[K]['output']>",
+      "description": {
+        "zh-CN": "调用类型化桌面操作；宿主按操作所属类别检查授权，支持取消，不公开路径或会话凭据。",
+        "en": "Invoke a typed desktop operation with cancellation. The host enforces its permission category; native paths and session credentials stay private."
+      }
+    },
+    {
+      "path": "desktop.subscribe",
+      "group": "desktop",
+      "permission": null,
+      "beforeReady": false,
+      "signature": "<K extends keyof ElyaDesktopTopics>(topic: K, callback: (event: ElyaDesktopUpdate<ElyaDesktopTopics[K]>) => void) => Promise<() => Promise<void>>",
+      "description": {
+        "zh-CN": "按需共享系统状态订阅；返回异步释放函数，撤销权限或断开连接时结束订阅。",
+        "en": "Share an on-demand system-state subscription. Returns an async unsubscribe function; revocation or disconnection terminates subscriptions."
       }
     },
     {

@@ -71,13 +71,21 @@ For placement failures, inspect the stable `error.code`. `WEB_PET_PLACEMENT_INVA
 
 ## 4. Handle permissions, networking, and state
 
+Use the public typed `desktop` API for native system data, scoped files, binary storage and protected secrets. Read `desktop.catalog()` before depending on an operation; operation names are not separate permissions. Shared subscriptions terminate on revocation or disconnection. Native paths and session credentials stay inside the host. File handles and committed blobs are resource scoped; do not use arbitrary paths or private IPC. See the desktop resource section of the runtime reference for chunks, quotas and clipboard capture.
+
+Use `schedule.*` for reminders that outlive the panel and `activity.configure/history` for opt-in host usage recording; both stop with the Elya process. Clipboard file capture returns scoped handles. `input.paste` requires keyboard permission and a live target window. System controls are per-device and platform-specific; check writability, report unknown values honestly, and keep opening settings distinct from applying a control.
+
+Use `session.get/request` for account information and finite system-session actions. The host owns confirmation, rate limits and cancellation. Inspect per-action availability and OS requirements; acceptance is not completion. Never retry a session action automatically or substitute simulated keyboard shortcuts for unavailable platform controls.
+
+Read application icons with `apps.icon` and media artwork with `media.artwork`, using catalog/session identities. Images are bounded PNG results and are deliberately separate from frequent snapshots. Media artwork requests include the current metadata revision; Spotify source URLs still require declared network origins and `network.fetch`, never direct remote image loading or unrestricted host downloads.
+
 Before restricted calls, await `whenReady()`, inspect `permissions`, and handle revocation. Explicitly handle denial, connection replacement, timeouts, rate limits, and unsupported hardware. Do not mask failures with automatic retries.
 
 Importing or subscribing enables every declared, supported permission category by default, without authorization popups. Users can disable or re-enable categories in resource details; an explicit stored denial is preserved. Operating-system access requirements remain separate. Syntactically valid declarations for unsupported capabilities are retained, shown disabled, and never granted or exposed as executable APIs. Keep the manifest declaration, consult the supported `protocol.permissions` catalog, and explicitly disable the affected feature; do not fake success or silently switch controls. Declare at most 64 distinct names, each 1–64 ASCII letters/digits starting with a lowercase letter.
 
 Revoking `hostInteraction` cancels outstanding host motion and clears transient placement selections before notifying the resource. Stop dependent actions when permission is lost; reapply any selected actor bounds after a new grant.
 
-Declare `networkAccess` and an HTTPS origin allowlist; use `network.fetch`. Request binary images with `responseType: "blob"` and use the returned `blob`. Do not request unlisted origins, private networks, or host files. Display input control must use reported IDs and ports; `commandSent` does not prove that the displayed image changed.
+Declare `networkAccess` and fixed HTTPS `network.origins`; optional `network.originSettings` binds text settings with empty defaults to user-entered HTTPS URLs in host resource details. Fixed origins and binding keys must total 1–32. Core owns policy resolution; in-app inputs and storage never grant sources. Handle request cancellation on origin or grant changes and use `network.fetch`. Request binary images with `responseType: 'blob'` and use the returned `blob`. Do not request unlisted origins, private networks, or host files. Keep calendar/service parsing in the app. Display input control must use reported IDs and ports; `commandSent` does not prove that the displayed image changed.
 
 Persist complete business snapshots with `window.elyaPet.storage`, choosing resource-shared or instance-specific scope. Restore state before enabling dependent interactions. Distinguish missing keys from read failures. Timers should save their deadline or paused remaining duration and compute the correct result on restore. Save at normal business commit points; use `onDispose` only as the final opportunity.
 

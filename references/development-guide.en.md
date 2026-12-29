@@ -2,6 +2,8 @@
 
 ## Unified protocol integration
 
+For user-configured HTTPS sources, declare empty-default text settings and bind their keys in `network.originSettings`; users edit them in host resource details. Core derives the allowlist from installed declarations and host-owned settings. Apps cannot grant origins through page inputs or storage. Keep calendar parsing and other service-specific logic in the app, and handle cancellation when a source or grant changes.
+
 Use the generated API table in the runtime contract as the complete capability list, and query `window.elyaPet.protocol` at runtime. Author types need only the official repository’s `assets/elya-mini-app.d.ts`. Before restricted Host calls, `await window.elyaPet.whenReady()`; inspect `permissions` and subscribe with `onPermissionsChange` instead of polling or guessing connection timing. Ordinary browser drawing, animation, WebGL, WASM, package-local Workers, and APP-owned MessageChannel connections are available without extra capability permissions. Do not take over Elya’s internal Host channel. New Host capabilities must be general rather than hardcoded for an APP.
 
 
@@ -39,7 +41,7 @@ The plan must state the runtime technology, interaction ownership, InteractionSu
 ## Implementation requirements
 
 <!-- mini-app:entry-points:start -->
-Public entry points generated from the unified catalog: `locale`, `onLocaleChange`, `protocolVersion`, `presentationState`, `storage`, `settings`, `onSettingsChange`, `setHostPresentation`, `onHostBubble`, `onMusicPlayback`, `onSpeechPlayback`, `dismissHostBubble`, `setPresentationPolicy`, `onPresentationChange`, `setBubbleAnchor`, `onDispose`, `onReaction`, `onLifecycle`, `showHostMessage`, `clipboard`, `network`, `invalidateInteractionSurface`, `setInteractionSurface`, `onPetStatus`, `onDragGesture`, `setDragAnchor`, `onChatStatus`, `requestHostAction`, `placement`, `onInstanceEvent`, `sendInstanceEvent`, `protocol`, `whenReady`, `permissions`, `onPermissionsChange`, `displayInputs`, `onKeyboard`
+Public entry points generated from the unified catalog: `locale`, `onLocaleChange`, `protocolVersion`, `presentationState`, `storage`, `settings`, `onSettingsChange`, `setHostPresentation`, `onHostBubble`, `onMusicPlayback`, `onSpeechPlayback`, `dismissHostBubble`, `setPresentationPolicy`, `onPresentationChange`, `setBubbleAnchor`, `onDispose`, `onReaction`, `onLifecycle`, `showHostMessage`, `clipboard`, `network`, `invalidateInteractionSurface`, `setInteractionSurface`, `onPetStatus`, `onDragGesture`, `setDragAnchor`, `onChatStatus`, `requestHostAction`, `placement`, `onInstanceEvent`, `sendInstanceEvent`, `protocol`, `whenReady`, `permissions`, `onPermissionsChange`, `desktop`, `displayInputs`, `onKeyboard`
 <!-- mini-app:entry-points:end -->
 
 - Use only Elya's injected `window.elyaPet` and declarative markers. Never replace it or rebuild Elya’s Host handshake, internal channel, drag protocol, hit collector, or storage protocol. This does not restrict APP-owned Workers or MessageChannel connections.
