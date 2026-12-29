@@ -760,8 +760,8 @@
       "beforeReady": false,
       "signature": "<K extends keyof ElyaDesktopOperations>(operation: K, args: ElyaDesktopOperations[K]['input'], options?: {signal?: AbortSignal}) => Promise<ElyaDesktopOperations[K]['output']>",
       "description": {
-        "zh-CN": "调用类型化桌面操作；宿主按操作所属类别检查授权，支持取消，不公开路径或会话凭据。",
-        "en": "Invoke a typed desktop operation with cancellation. The host enforces its permission category; native paths and session credentials stay private."
+        "zh-CN": "调用类型化桌面操作；宿主按操作所属类别检查授权，支持取消，不公开路径或会话凭据。system.openUrl 需 systemControl 与 networkAccess，仅允许声明来源的公开 HTTPS 网址。",
+        "en": "Invoke a typed desktop operation with cancellation. The host enforces its permission category; native paths and session credentials stay private. system.openUrl requires systemControl and networkAccess and accepts only public HTTPS URLs from declared origins."
       }
     },
     {
