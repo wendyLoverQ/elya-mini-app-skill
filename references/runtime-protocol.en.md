@@ -26,6 +26,8 @@ Use `placement.setBounds` to select the character's local CSS rectangle when the
 
 ### Desktop resources
 
+For OS file drops, prevent the browser's default `dragover`/`drop` behavior, copy `event.dataTransfer.files` synchronously, and pass those native `File` objects to `desktop.importFiles(files, {signal})`. It returns `{items: ElyaDesktopFile[]}`. The catalog entry is `files.import`; this operation cannot be invoked through `desktop.call`. Both import and `files.drag` require `systemControl` and accept 1–64 items. Script-created Files and path strings cannot grant filesystem access. Imports create only read access, reuse existing resource handles, and consume the normal handle quota. A dropped directory grants access to that directory through the existing scoped APIs. From a file card's `dragstart`, prevent default and call `desktop.call('files.drag', {ids})`. The host resolves only this resource's handles and starts an OS drag in the owning window, consuming native paths without returning them. `{started:true}` means the drag began; it does not report the destination accepting the drop. Persistent shelf contents and drag UI remain app logic.
+
 The host exposes reusable system resources and controlled mechanisms. Application workflows, layout, history policies, calendar parsing and conversion presets belong to the Mini App. Native ports do not depend on the Mini App protocol; the gateway owns category authorization, resource scoping and public error mapping.
 
 `desktop.catalog()` reports the operations implemented by the running host, the required category, and current availability. A declared category is the authorization unit; operation names are not additional permissions. `clipboard.*` uses `clipboardAccess`; activity, scoped files, blobs and secrets use `systemControl`. Call only operations present and available in the catalog. Missing capability, missing OS access, revoked category, cancellation, stale session and execution failure are distinct outcomes; do not turn any of them into success or automatically retry.
@@ -76,6 +78,8 @@ Media, audio, notifications, applications, windows and processes use `systemCont
 - Changing `visualScale` scales the whole host presentation without changing page layout.
 
 Declare the static policy in manifest `presentation`. For runtime changes, call `window.elyaPet.setPresentationPolicy(completePolicy)`, read the actual state from `presentationState`, and subscribe through `onPresentationChange(...)`. Elya validates policy, clamps restored state, and returns the effective result. Dimensions use CSS logical pixels.
+
+For desktop glass, await `setBackdrop(polygon)` after readiness. Supply 3–256 finite `{x,y}` points in viewport CSS coordinates (the contour is implicitly closed); `null` removes it. The host clips the contour to this iframe, transforms it using the trusted frame, and tracks movement, scale and visibility. Update the contour when its local shape changes, including CSS transitions. Each instance owns one layer; hide, disconnect and window destruction clear native effects. This is presentation without a permission grant, screen capture, returned pixels or native handles. macOS uses a masked NSVisualEffectView; Windows 11 (build 22000+) uses a clipped host backdrop composition brush. Windows 10 and native initialization failures reject with `WEB_PET_RUNTIME_ERROR`; never present CSS background blur as desktop blur. Color and content remain app-rendered, and interaction regions remain separate.
 
 `phase='changing'` means an adjustment is active and `phase='committed'` means it is complete. Expensive Canvas/WebGL content should rebuild after committed instead of fully rebuilding for every changing update.
 
@@ -206,6 +210,7 @@ The complete `window.elyaPet` public API:
 | `clipboard.writeText` | `(string) => Promise<void>` | No | clipboardAccess | Writes to the system clipboard. Declared `clipboardAccess` is enabled by default; `clipboard` is `undefined` when the user disables it. Max 10,000 characters per call. |
 | `network.fetch` | `(ElyaNetworkRequest) => Promise<ElyaNetworkResponse>` | No | networkAccess | Controlled HTTPS request. Core validates declared origins and host-setting bindings. Requires enabled `networkAccess`; `network` is `undefined` when unauthorized. |
 | `invalidateInteractionSurface` | `() => void` | Yes | — | Mark interaction surface invalid, triggers re-collection on next frame |
+| `setBackdrop` | `(ReadonlyArray<{ x: number; y: number }> \| null) => Promise<void>` | No | — | Set this instance's native desktop blur polygon (3–256 viewport-local points). The host clips and tracks its position/scale and clears it on hide/dispose; null removes it. Presentation only; no desktop pixels are read. macOS and Windows 11 are supported; native failures reject. |
 | `setInteractionSurface` | `(ElyaInteractionSurfaceInput \| null) => void` | Yes | — | Submit custom interaction surface; pass null to restore DOM auto-collection |
 | `onPetStatus` | `((status: 'idle' \| 'interacting') => void) \| null => void` | Yes | — | Registers a pet interaction status callback. Not cached; events are dropped when no callback is registered. Pass null to unregister. See section 7.8. |
 | `onDragGesture` | `((event: ElyaPetDragGestureEvent) => void) \| null => void` | Yes | — | Registers `start / move / end` callbacks for the `move` host gesture. `x/y` are viewport coordinates and `move` includes host drag deltas; absolute desktop coordinates are not exposed here. Pass null to unregister. |
@@ -227,6 +232,7 @@ The complete `window.elyaPet` public API:
 | `permissions` | `readonly WebPetPermission[]` | Yes | — | Current granted-permission snapshot; empty before connection. |
 | `onPermissionsChange` | `((permissions: readonly WebPetPermission[]) => void) \| null => void` | Yes | — | Subscribe to permission changes with immediate replay; pass null to unregister. |
 | `desktop.catalog` | `() => Promise<{ operations: readonly ElyaDesktopCapability[] }>` | No | — | Read current desktop operations, category authorization and platform availability reasons. |
+| `desktop.importFiles` | `(files: File[], options?: {signal?: AbortSignal}) => Promise<{items: ElyaDesktopFile[]}>` | No | systemControl | Grant scoped read handles for up to 64 native Files dropped or selected by the user; paths and script-created Files are rejected. |
 | `desktop.call` | `<K extends keyof ElyaDesktopOperations>(operation: K, args: ElyaDesktopOperations[K]['input'], options?: {signal?: AbortSignal}) => Promise<ElyaDesktopOperations[K]['output']>` | No | — | Invoke a typed desktop operation with cancellation. The host enforces its permission category; native paths and session credentials stay private. |
 | `desktop.subscribe` | `<K extends keyof ElyaDesktopTopics>(topic: K, callback: (event: ElyaDesktopUpdate<ElyaDesktopTopics[K]>) => void) => Promise<() => Promise<void>>` | No | — | Share an on-demand system-state subscription. Returns an async unsubscribe function; revocation or disconnection terminates subscriptions. |
 | `displayInputs.list` | `() => Promise<{ monitors: readonly ElyaDisplayInputMonitor[] }>` | No | systemControl | Read system-reported monitors and actual input sources. Requires the declared systemControl category to remain enabled; hardware support is determined by the result. |
@@ -618,6 +624,7 @@ The following limits are enforced by the implementation and match code constants
 | `desktop.blobChunkBytes` | 262144 |
 | `desktop.maxBlobs` | 1024 |
 | `desktop.maxFileHandles` | 2048 |
+| `desktop.maxTransferFiles` | 64 |
 | `desktop.maxSecrets` | 64 |
 | `desktop.maxShortcutsPerResource` | 8 |
 | `desktop.maxShortcuts` | 32 |

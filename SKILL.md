@@ -13,6 +13,8 @@ Leave trajectory and teleport effects to the host. Mark movable regions with the
 
 ## Read the current contracts
 
+Use `desktop.importFiles` for native files the user drops or selects, and `desktop.call('files.drag', {ids})` from file-card dragstart for OS drag-out. Both require `systemControl` and accept at most 64 files. Never submit filesystem paths or imitate successful file transfers; read the runtime contract for native File handling, handle quotas and cancellation.
+
 Read the references relevant to the task instead of guessing from other pet systems or older protocols:
 
 - [Runtime contract](references/runtime-protocol.en.md): public APIs, permissions, interaction, presentation, storage, and errors.
@@ -46,6 +48,8 @@ Package dependencies and assets. Do not hide missing files behind startup downlo
 ## 3. Implement desktop interactions
 
 Use only the injected `window.elyaPet` API. Do not recreate the host handshake or private channels, or access parent pages, Electron, Core IPC, host files, or other resources' data. The app's own workers, WASM, and MessageChannels may follow normal browser rules.
+
+Use `setBackdrop` for real desktop glass on macOS and Windows 11: submit a viewport-local polygon after readiness and update it with local shape changes. The host clips and tracks the layer; `null` removes it. This is presentation only, exposes no pixels and does not change interaction regions. Await errors; do not imitate unavailable native blur with CSS or adapt older runtimes.
 
 For DOM content, prefer `data-elya-hit="drag"` and `data-elya-hit="interactive"`. For Canvas/WebGL, submit an accurate dynamic InteractionSurface. Update it when visuals, layout, or contours change. Transparent and unhit regions must pass clicks through; do not intercept input with a full-window transparent rectangle.
 

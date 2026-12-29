@@ -128,6 +128,7 @@
       "blobChunkBytes": 262144,
       "maxBlobs": 1024,
       "maxFileHandles": 2048,
+      "maxTransferFiles": 64,
       "maxSecrets": 64,
       "maxShortcutsPerResource": 8,
       "maxShortcuts": 32,
@@ -500,6 +501,17 @@
       "permission": null
     },
     {
+      "path": "setBackdrop",
+      "signature": "(ReadonlyArray<{ x: number; y: number }> | null) => Promise<void>",
+      "beforeReady": false,
+      "description": {
+        "zh-CN": "设置当前实例的原生桌面模糊轮廓（3–256 个视口局部坐标点）；宿主裁切并跟随位置缩放，隐藏/销毁时清理；null 移除。仅呈现，不读取桌面像素。macOS 与 Windows 11 支持，原生失败明确拒绝。",
+        "en": "Set this instance's native desktop blur polygon (3–256 viewport-local points). The host clips and tracks its position/scale and clears it on hide/dispose; null removes it. Presentation only; no desktop pixels are read. macOS and Windows 11 are supported; native failures reject."
+      },
+      "group": "presentation",
+      "permission": null
+    },
+    {
       "path": "setInteractionSurface",
       "signature": "(ElyaInteractionSurfaceInput | null) => void",
       "beforeReady": true,
@@ -728,6 +740,17 @@
       "description": {
         "zh-CN": "读取当前平台桌面能力目录和类别授权状态；不可用项提供具体原因。",
         "en": "Read current desktop operations, category authorization and platform availability reasons."
+      }
+    },
+    {
+      "path": "desktop.importFiles",
+      "group": "desktop",
+      "permission": "systemControl",
+      "beforeReady": false,
+      "signature": "(files: File[], options?: {signal?: AbortSignal}) => Promise<{items: ElyaDesktopFile[]}>",
+      "description": {
+        "zh-CN": "将用户从系统拖入或选择的原生 File 转为资源只读句柄，最多 64 个；不接受路径或脚本生成的 File。",
+        "en": "Grant scoped read handles for up to 64 native Files dropped or selected by the user; paths and script-created Files are rejected."
       }
     },
     {
