@@ -103,6 +103,8 @@ Run minimal static checks relevant to the app: manifest schema, TypeScript, reso
 
 Import a new app into the user's currently running Elya process with its bundled `elya-cli`. For an existing app, prepare and validate the complete revised app, delete the old resource through the CLI, then import the new version. Do not leave the old version as a duplicate. Deletion and import are authorized by the creation or modification request; do not ask again.
 
+When the manifest declares `preview`, set `coverMode` to `package` in the import request so the library uses that image. `coverMode: none` discards the package cover and produces the host's default image. Verify the imported library cover as well as the embedded app assets; a successful import alone does not confirm the intended icon was used.
+
 Read `elya-cli --help` and inspect the new app folder with `elya-cli detect skin <sources.json> --json` before deleting anything. For an existing app, identify the old resource with `elya-cli get skin <old-resource-id> --json`, then run `elya-cli delete skin <old-resource-id> --yes --json` and require successful deletion. If that exact ID explicitly returns not found, record it and proceed without deleting another resource. Run `elya-cli import skin <skin.json> --json`, require nonempty `items`, and confirm the returned new ID and `web-pet` type using `elya-cli get skin <new-resource-id> --json`.
 
 Deleting the old resource removes its managed data and permission record. The new import has a new resource ID; do not claim preservation of the old identity, bindings, or saves. Bind or update a pet only when explicitly requested.

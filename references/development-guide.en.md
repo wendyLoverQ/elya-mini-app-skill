@@ -61,6 +61,7 @@ Public entry points generated from the unified catalog: `locale`, `onLocaleChang
 
 - Deliver a complete Elya-importable folder only (no ZIP archive). Keep `manifest.json` and the entry file at the root.
 - Include a real package-root preview representing the primary desktop appearance and declare it through top-level `preview`.
+- Import the declared preview with `coverMode: "package"`. `coverMode: "none"` discards it and uses the host default. Confirm the imported library cover and the app's assets.
 - Check the manifest, operation guide, permissions, presentation policy, storage scope, settings, network origins, entry point, relative assets, and transparent background.
 - Import a new APP directly. For an existing APP's adaptation, fix, or update, prepare and validate the complete new version, delete the old resource through the CLI, then import the new version. Do not retain duplicate old versions. Deletion and import are authorized by the creation or modification request; do not ask again.
 - Read `elya-cli --help` and run `elya-cli detect skin <sources.json> --json` on the new folder before deletion. Identify the old resource with `elya-cli get skin <old-resource-id> --json`, then run `elya-cli delete skin <old-resource-id> --yes --json` and require success. If that exact ID explicitly returns not found, record it and proceed without deleting another resource. Run `elya-cli import skin <skin.json> --json`, require nonempty `items`, and verify the new ID and `web-pet` type with `elya-cli get skin <new-resource-id> --json`.
