@@ -96,7 +96,11 @@ Authors must keep the InteractionSurface aligned with current visible content. H
 
 Declare draggable content with `data-elya-hit="drag"` or a region whose action is `drag`; it allows `move` by default when no gesture list is present. If `hostGestures` is explicitly set, a movable region must include `move` in the complete list. Internal buttons and other business controls should use `interactive` and expose no host gesture by default.
 
-Elya owns the trajectory of host movement. A skin can enable Shift-drag slingshot launches and random black hole teleports. The host animates the whole viewport and uses the app's placement bounds to locate the subject. A right-click on a movable region opens the pet menu unless the app consumes the context menu event or Ctrl is pressed. Keep custom controls outside movable regions. Do not move the app a second time from drag callbacks. Read the current placement after a host animation before computing absolute targets.
+Elya owns the trajectory of host movement. A skin can enable Shift-drag slingshot launches and random teleports with an inward-suction effect. Core selects another usable display when multiple displays are connected, or a point on the current display when there is only one. The host animates the whole viewport and uses the app's placement bounds to locate the subject. A right-click on a movable region opens the pet menu unless the app consumes the context menu event or Ctrl is pressed. Keep custom controls outside movable regions. Do not move the app a second time from drag callbacks. Read the current placement after a host animation before computing absolute targets.
+
+On macOS, a cross-display teleport disposes the source runtime before mounting the same pet instance on the destination display. Core finalizes the destination from the native target window's actual bounds before committing the move, including any macOS menu-bar displacement. The destination pet remains hidden until runtime readiness and an InteractionSurface are available, then plays its arrival effect. Two copies of the app are not run concurrently. The pet identity, resource and saved state remain unchanged, but unsaved JavaScript memory and active media or voice sessions are not carried across windows. Persist business state at normal commit points and restore it on each new runtime; do not rely on asynchronous work in `onDispose` finishing before teardown. A single-display teleport and Windows cross-display movement retain the existing runtime. No public teleport API or author-side display-selection logic is required.
+
+The skin detail's entrance/exit animation setting is disabled by default. It controls the host's normal mount, hide, deactivate and skin-replacement effects, using the same intake and emergence rendering without choosing a new destination. Disabling it makes these normal transitions immediate; manual and timed teleport triggers are unchanged. Host-rendered bubbles and audio visualizers share the pet's intake and emergence layer. Their layout is synchronized before the effect and held during it, while audio visualization continues to respond to sound. Skin opacity still applies only to the pet, not its bubble or audio visualizer. Apps must not implement an additional entrance/exit or teleport effect in response to the host animation.
 
 Do not use `app-region: drag`, move the host window, or persist desktop placement yourself. Secondary-button input does not start dragging; `contextmenu` belongs to the Mini APP.
 
@@ -110,7 +114,7 @@ APIs may be called directly except for asynchronous capabilities explicitly mark
 
 The public API, permissions, error codes, limits, and the API/limit tables in this document come from `assets/mini-app-protocol.json`. Fields ending in `Ms` use milliseconds; `Bytes` use UTF-8 or binary bytes; count fields follow their names. Read `window.elyaPet.protocol` for the current Host catalog, `permissions` for the actual grant snapshot, and `onPermissionsChange` for updates. A catalog entry neither grants permission nor guarantees external hardware availability.
 
-Revoking `hostPlacement` cancels outstanding host motion and clears transient actor bounds and docking selections before notifying the resource. Stop dependent actions on revocation; after a new grant, reapply any selected actor bounds.
+Revoking `hostInteraction` cancels outstanding host motion and clears transient actor bounds and docking selections before notifying the resource. Stop dependent actions on revocation; after a new grant, reapply any selected actor bounds.
 
 The official repository provides `assets/elya-mini-app.d.ts` as a standalone author type file. Copy that single file; no internal Host imports are needed. Ordinary browser drawing, animation, WebGL, WASM, package-local Workers, and APP-owned `MessageChannel` connections need no additional Elya capability permission. Do not take over or rebuild Elya’s internal Host connection.
 
@@ -153,7 +157,7 @@ The complete `window.elyaPet` public API:
 | `onReaction` | `((event: Readonly<ElyaPetReactionEvent>) => void) \| null => void` | Yes | — | Registers a Reaction event callback. If Runtime is ready but APP has not registered a callback, only the latest pending Reaction is saved; delivered and cleared on first registration. Pass null to unregister. |
 | `onLifecycle` | `((state: Readonly<ElyaPetLifecycleState>) => void) \| null => void` | Yes | — | Registers a lifecycle event callback. Events are dropped (not cached) when no callback is registered. Pass null to unregister. |
 | `showHostMessage` | `(ElyaHostMessageRequest) => Promise<ElyaHostMessageResult>` | No | — | Request text, text with voice, or voice only; text follows bubbleOwner. Requires handshake completion. |
-| `clipboard.writeText` | `(string) => Promise<void>` | No | clipboardWrite | Writes to the system clipboard. Requires `clipboardWrite` permission declared in manifest and approved by user; `clipboard` is `undefined` when unauthorized. Max 10,000 characters per call. |
+| `clipboard.writeText` | `(string) => Promise<void>` | No | clipboardAccess | Writes to the system clipboard. Declared `clipboardAccess` is enabled by default; `clipboard` is `undefined` when the user disables it. Max 10,000 characters per call. |
 | `network.fetch` | `(ElyaNetworkRequest) => Promise<ElyaNetworkResponse>` | No | networkAccess | Controlled HTTPS request. Requires enabled `networkAccess`; `network` is `undefined` when unauthorized. |
 | `invalidateInteractionSurface` | `() => void` | Yes | — | Mark interaction surface invalid, triggers re-collection on next frame |
 | `setInteractionSurface` | `(ElyaInteractionSurfaceInput \| null) => void` | Yes | — | Submit custom interaction surface; pass null to restore DOM auto-collection |
@@ -161,24 +165,24 @@ The complete `window.elyaPet` public API:
 | `onDragGesture` | `((event: ElyaPetDragGestureEvent) => void) \| null => void` | Yes | — | Registers `start / move / end` callbacks for the `move` host gesture. `x/y` are viewport coordinates and `move` includes host drag deltas; absolute desktop coordinates are not exposed here. Pass null to unregister. |
 | `setDragAnchor` | `({x, y} \| null) => void` | Yes | — | Anchor host move gestures to a viewport CSS point; align an active drag immediately and on each move; null restores ordinary relative dragging |
 | `onChatStatus` | `((status: 'idle' \| 'thinking' \| 'responding') => void) \| null => void` | Yes | — | Registers a chat status callback for this pet's conversation. Not cached; events are dropped when no callback is registered. Pass null to unregister. See section 7.8. |
-| `requestHostAction` | `(actionId: 'open-chat') => Promise<void>` | No | hostActions | Requests a predefined host action. Requires `hostActions` permission. 5 second rate limit between accepted requests, 10 second timeout. See section 7.8. |
-| `placement.get` | `() => Promise<ElyaPetPlacementState>` | No | hostPlacement | Reads this instance's bounds, display work area, virtual desktop bounds, and `edgeDistances` from the Core native platform port: Win32 on Windows, CoreGraphics/AppKit desktop points on macOS. Distances are relative to the selected work area and become negative beyond its edges. Requires `hostPlacement`. |
-| `placement.setBounds` | `(bounds:ElyaPetRectangle\|null) => Promise<ElyaPetPlacementState>` | No | hostPlacement | Selects a local CSS rectangle within the current viewport for position, edge distances, clamping and docking; movement still moves the entire instance. The rectangle must fit inside the viewport; null restores the full viewport. Reconnection or shrinking the viewport past the rectangle resets it to the full viewport. Bounds changes cancel motion and clear docking. Requires hostPlacement. |
-| `placement.moveTo` | `({x,y,boundary?:'work-area'\|'none'}) => Promise<ElyaPetPlacementState>` | No | hostPlacement | Sets the selected placement rectangle's native desktop top-left coordinates. boundary defaults to work-area, which clamps the rectangle to the target display work area; explicit none retains targets outside that area. Windows uses native pixels and macOS uses desktop points. Requires hostPlacement. |
-| `placement.moveBy` | `({x,y,boundary?:'work-area'\|'none'}) => Promise<ElyaPetPlacementState>` | No | hostPlacement | Moves the entire instance by native desktop deltas. boundary defaults to work-area; explicit none permits crossing work-area edges. Returns the selected placement rectangle's effective state. Requires hostPlacement. |
-| `placement.dock` | `({edge:'left'\|'right'\|'top'\|'bottom',visibleExtent:number,offset?:number}) => Promise<ElyaPetPlacementState>` | No | hostPlacement | Docks the selected placement rectangle at any of the four current work-area edges. visibleExtent is a native visible length, clamped to width for side edges or height for top/bottom. offset is a relative tangent-axis delta clamped to the work area. Returns the effective dock. Requires hostPlacement. |
-| `placement.undock` | `() => Promise<ElyaPetPlacementState>` | No | hostPlacement | Restores a docked instance fully inside the same work area. A non-docked instance is unchanged. Requires `hostPlacement`. |
-| `placement.animateBy` | `({x,y,duration,easing?:'linear'\|'ease-in-out',boundary?:'work-area'\|'none'}) => Promise<ElyaPetMotionResult>` | No | hostPlacement | The Host animates to the Core-resolved target for 16–30,000ms. boundary defaults to work-area; none explicitly permits crossing edges. Tangent-only motion preserves docking; normal-axis motion exits it. Results include motion=completed or cancelled. Dragging, replacement, stopping, bounds or presentation changes cancel motion; cancellation does not mean arrival. Disposing the connection stops motion and rejects pending requests. Requires hostPlacement. |
-| `placement.stopMotion` | `() => Promise<ElyaPetPlacementState>` | No | hostPlacement | Stops the currently Host-managed motion and returns the effective position. Requires `hostPlacement`. |
-| `onInstanceEvent` | `((event: { eventType: string; payload: unknown; fromPetId: string }) => void) \| null => void` | Yes | instanceEvents | Registers a multi-instance event callback. Not cached; events are dropped when no callback is registered. Requires `instanceEvents` permission for delivery. Pass null to unregister. See section 7.8. |
-| `sendInstanceEvent` | `(eventType: string, payload: unknown) => Promise<void>` | No | instanceEvents | Broadcasts an event to other instances of the same Mini APP. Requires `instanceEvents` permission. `eventType` 1–100 characters; JSON payload max 256 KB; each sender is limited to 120 events and 4 MB total per minute; 10 second timeout. See section 7.8. |
+| `requestHostAction` | `(actionId: 'open-chat') => Promise<void>` | No | hostInteraction | Requests a predefined host action. Requires `hostInteraction` permission. 5 second rate limit between accepted requests, 10 second timeout. See section 7.8. |
+| `placement.get` | `() => Promise<ElyaPetPlacementState>` | No | hostInteraction | Reads this instance's bounds, display work area, virtual desktop bounds, and `edgeDistances` from the Core native platform port: Win32 on Windows, CoreGraphics/AppKit desktop points on macOS. Distances are relative to the selected work area and become negative beyond its edges. Requires `hostInteraction`. |
+| `placement.setBounds` | `(bounds:ElyaPetRectangle\|null) => Promise<ElyaPetPlacementState>` | No | hostInteraction | Selects a local CSS rectangle within the current viewport for position, edge distances, clamping and docking; movement still moves the entire instance. The rectangle must fit inside the viewport; null restores the full viewport. Reconnection or shrinking the viewport past the rectangle resets it to the full viewport. Bounds changes cancel motion and clear docking. Requires hostInteraction. |
+| `placement.moveTo` | `({x,y,boundary?:'work-area'\|'none'}) => Promise<ElyaPetPlacementState>` | No | hostInteraction | Sets the selected placement rectangle's native desktop top-left coordinates. boundary defaults to work-area, which clamps the rectangle to the target display work area; explicit none retains targets outside that area. Windows uses native pixels and macOS uses desktop points. Requires hostInteraction. |
+| `placement.moveBy` | `({x,y,boundary?:'work-area'\|'none'}) => Promise<ElyaPetPlacementState>` | No | hostInteraction | Moves the entire instance by native desktop deltas. boundary defaults to work-area; explicit none permits crossing work-area edges. Returns the selected placement rectangle's effective state. Requires hostInteraction. |
+| `placement.dock` | `({edge:'left'\|'right'\|'top'\|'bottom',visibleExtent:number,offset?:number}) => Promise<ElyaPetPlacementState>` | No | hostInteraction | Docks the selected placement rectangle at any of the four current work-area edges. visibleExtent is a native visible length, clamped to width for side edges or height for top/bottom. offset is a relative tangent-axis delta clamped to the work area. Returns the effective dock. Requires hostInteraction. |
+| `placement.undock` | `() => Promise<ElyaPetPlacementState>` | No | hostInteraction | Restores a docked instance fully inside the same work area. A non-docked instance is unchanged. Requires `hostInteraction`. |
+| `placement.animateBy` | `({x,y,duration,easing?:'linear'\|'ease-in-out',boundary?:'work-area'\|'none'}) => Promise<ElyaPetMotionResult>` | No | hostInteraction | The Host animates to the Core-resolved target for 16–30,000ms. boundary defaults to work-area; none explicitly permits crossing edges. Tangent-only motion preserves docking; normal-axis motion exits it. Results include motion=completed or cancelled. Dragging, replacement, stopping, bounds or presentation changes cancel motion; cancellation does not mean arrival. Disposing the connection stops motion and rejects pending requests. Requires hostInteraction. |
+| `placement.stopMotion` | `() => Promise<ElyaPetPlacementState>` | No | hostInteraction | Stops the currently Host-managed motion and returns the effective position. Requires `hostInteraction`. |
+| `onInstanceEvent` | `((event: { eventType: string; payload: unknown; fromPetId: string }) => void) \| null => void` | Yes | hostInteraction | Registers a multi-instance event callback. Not cached; events are dropped when no callback is registered. Requires `hostInteraction` permission for delivery. Pass null to unregister. See section 7.8. |
+| `sendInstanceEvent` | `(eventType: string, payload: unknown) => Promise<void>` | No | hostInteraction | Broadcasts an event to other instances of the same Mini APP. Requires `hostInteraction` permission. `eventType` 1–100 characters; JSON payload max 256 KB; each sender is limited to 120 events and 4 MB total per minute; 10 second timeout. See section 7.8. |
 | `protocol` | `readonly ElyaMiniAppProtocol` | Yes | — | Machine-readable API, permission, limit and error-code catalog for this Host. Catalog presence does not grant permission or guarantee hardware availability. |
 | `whenReady` | `() => Promise<void>` | Yes | — | Wait for the Host connection acknowledgment; resolves immediately when ready. Rejects on timeout or connection replacement; no polling is needed. |
 | `permissions` | `readonly WebPetPermission[]` | Yes | — | Current granted-permission snapshot; empty before connection. |
 | `onPermissionsChange` | `((permissions: readonly WebPetPermission[]) => void) \| null => void` | Yes | — | Subscribe to permission changes with immediate replay; pass null to unregister. |
-| `displayInputs.list` | `() => Promise<{ monitors: readonly ElyaDisplayInputMonitor[] }>` | No | displayInputControl | Read system-reported monitors and actual input sources. Requires user permission; hardware support is determined by the result. |
-| `displayInputs.set` | `({monitorId: string, input: number}) => Promise<ElyaDisplayInputSwitchResult>` | No | displayInputControl | Switch to an input reported by the monitor; commandSent does not confirm that the displayed image switched. |
-| `onKeyboard` | `(callback: ((frame: ElyaKeyboardFrame) => void) \| null) => void` | Yes | — | Subscribe to background keyboard feedback on Windows and macOS. Only approved controls and statistics are delivered. Pass null to unsubscribe. |
+| `displayInputs.list` | `() => Promise<{ monitors: readonly ElyaDisplayInputMonitor[] }>` | No | systemControl | Read system-reported monitors and actual input sources. Requires the declared systemControl category to remain enabled; hardware support is determined by the result. |
+| `displayInputs.set` | `({monitorId: string, input: number}) => Promise<ElyaDisplayInputSwitchResult>` | No | systemControl | Switch to an input reported by the monitor; commandSent does not confirm that the displayed image switched. |
+| `onKeyboard` | `(callback: ((frame: ElyaKeyboardFrame) => void) \| null) => void` | Yes | keyboardInput | Subscribe to background keyboard feedback on Windows and macOS. The keyboardInput category authorizes the finite control-key set and anonymous statistics together; typed text is never exposed. Pass null to unsubscribe. |
 <!-- mini-app:api:end -->
 
 API behavior notes:
@@ -204,16 +208,16 @@ Runtime errors use stable codes. Third-party programs should determine error typ
 | `WEB_PET_STORAGE_LIMIT` | Storage limit triggered (pending cap, write rate, key/value/total exceeded) |
 | `WEB_PET_STORAGE_TIMEOUT` | Single storage request timed out (10 seconds) |
 | `WEB_PET_HOST_MESSAGE_TIMEOUT` | Single host message request timed out (30 seconds) |
-| `WEB_PET_CLIPBOARD_DENIED` | Clipboard write permission was not declared or approved |
+| `WEB_PET_CLIPBOARD_DENIED` | Clipboard access was not declared or was disabled |
 | `WEB_PET_CLIPBOARD_TIMEOUT` | Clipboard write request timed out (10 seconds) |
-| `WEB_PET_HOST_ACTION_DENIED` | `requestHostAction` called while `hostActions` is undeclared, denied, or revoked |
+| `WEB_PET_HOST_ACTION_DENIED` | `requestHostAction` called while `hostInteraction` is undeclared, denied, or revoked |
 | `WEB_PET_HOST_ACTION_TIMEOUT` | Single host action request timed out (10 seconds) |
 | `WEB_PET_HOST_ACTION_UNKNOWN` | Requested `actionId` is not a known predefined host action |
 | `WEB_PET_HOST_ACTION_RATE_LIMIT` | Host action request hit the 5 second rate limit |
-| `WEB_PET_PLACEMENT_DENIED` | `hostPlacement` is undeclared, denied, or revoked |
+| `WEB_PET_PLACEMENT_DENIED` | `hostInteraction` is undeclared, denied, or revoked |
 | `WEB_PET_PLACEMENT_INVALID` | Placement coordinates, operation, docking options, or motion options are invalid |
 | `WEB_PET_PLACEMENT_TIMEOUT` | A placement request timed out (10 seconds, or motion duration plus 5 seconds for `animateBy`) |
-| `WEB_PET_INSTANCE_EVENT_DENIED` | `sendInstanceEvent` called while `instanceEvents` is undeclared, denied, or revoked |
+| `WEB_PET_INSTANCE_EVENT_DENIED` | `sendInstanceEvent` called while `hostInteraction` is undeclared, denied, or revoked |
 | `WEB_PET_INSTANCE_EVENT_TIMEOUT` | Single instance event request timed out (10 seconds) |
 | `WEB_PET_INSTANCE_EVENT_INVALID` | Instance event name or payload is invalid, unserializable, or too large |
 | `WEB_PET_INSTANCE_EVENT_RATE_LIMIT` | Instance events exceeded 120 requests or 4 MB per minute |
@@ -392,9 +396,9 @@ Delivery semantics and limits:
 - **Reconnection**: On iframe reconnection, all pending requests are rejected.
 - **Message display**: Accepted text uses the existing queue and the chosen renderer. `bubble-and-voice` holds the text for speech playback; `voice` creates no text bubble.
 
-### 7.7 Explicit Permissions
+### 7.7 Permission categories
 
-Mini APPs run in a sandbox and cannot directly access the system clipboard, external network, or host files. Same-package resources remain readable through relative URLs; external requests use only the controlled `network.fetch` proxy. `hostActions`, `hostPlacement`, and `instanceEvents` are default-granted and revocable. `clipboardWrite`, `networkAccess`, and `displayInputControl` require explicit enablement in resource details.
+Mini APPs run in a sandbox and cannot directly access the system clipboard, external network, or host files. Same-package resources remain readable through relative URLs; external requests use only the controlled `network.fetch` proxy. Each capability category has one declaration, one persisted decision and one switch in resource details. Importing or subscribing enables all declared, supported categories by default: `hostInteraction`, `keyboardInput`, `clipboardAccess`, `networkAccess`, and `systemControl`. There are no authorization popups. Users can disable or re-enable a category in resource details; an explicit stored denial always takes priority over its default grant. Granting or revoking a category affects all APIs in that category together; there are no per-key or per-method grants. Permissions and settings are collapsed by default in resource details. Operating-system access requirements remain separate.
 
 Unified packages declare permissions in `appearance.webPet.permissions`; simple web-pet manifests use top-level `permissions`:
 
@@ -416,13 +420,13 @@ Unified packages declare permissions in `appearance.webPet.permissions`; simple 
 
 | Permission | API | Description |
 | --- | --- | --- |
-| `clipboardWrite` | `window.elyaPet.clipboard.writeText(text)` | Write to system clipboard, max 10,000 characters per call |
-| `hostActions` | `window.elyaPet.requestHostAction(actionId)` | Request a closed set of predefined host actions |
-| `hostPlacement` | `window.elyaPet.placement.get()`, `setBounds(...)`, `moveTo(...)`, `moveBy(...)`, `dock(...)`, `undock()`, `animateBy(...)`, `stopMotion()` | Read native display geometry, select actor bounds, choose boundary policy, move smoothly, and dock at any edge |
-| `instanceEvents` | `window.elyaPet.onInstanceEvent(callback)`, `window.elyaPet.sendInstanceEvent(eventType, payload)` | Communicate with other instances of the same Mini APP |
+| `clipboardAccess` | `window.elyaPet.clipboard.writeText(text)` | Write to system clipboard, max 10,000 characters per call |
+| `hostInteraction` | `requestHostAction`, `placement.*`, `onInstanceEvent`, `sendInstanceEvent` | Host actions, native position and motion, and communication with other instances of the same Mini APP |
+| `keyboardInput` | `window.elyaPet.onKeyboard(callback)` | Finite control keys and anonymous keyboard statistics; no input text |
 | `networkAccess` | `window.elyaPet.network.fetch(request)` | Request only HTTPS origins declared in `network.origins`; redirects are checked hop by hop |
+| `systemControl` | `window.elyaPet.displayInputs.list()`, `set(...)` | Read monitors and switch supported hardware input sources |
 
-The Host exposes only permissions actually declared by the manifest. Default grants for basic permissions never override an explicit stored denial, and users may grant or revoke permissions from resource details at any time. Authors must handle absent or rejected capabilities: `clipboard`, `network`, or `placement` is `undefined`; host-action, network, placement, and instance-event requests reject with `WEB_PET_HOST_ACTION_DENIED`, `WEB_PET_NETWORK_DENIED`, `WEB_PET_PLACEMENT_DENIED`, and `WEB_PET_INSTANCE_EVENT_DENIED`. Instances without granted `instanceEvents` do not receive instance events.
+The Host exposes only permissions actually declared by the manifest. Default grants never override an explicit stored denial, and users may enable or disable categories from resource details at any time. Authors must handle absent or rejected capabilities: `clipboard`, `network`, or `placement` is `undefined`; host-action, network, placement, and instance-event requests reject with `WEB_PET_HOST_ACTION_DENIED`, `WEB_PET_NETWORK_DENIED`, `WEB_PET_PLACEMENT_DENIED`, and `WEB_PET_INSTANCE_EVENT_DENIED`. Instances without granted `hostInteraction` do not receive instance events.
 
 Permission declarations and permission grants are separate. Imports and Workshop package registration preserve syntactically valid declarations even when the current Host does not implement them; neither a local denial nor unavailable hardware is an installation prerequisite. Declarations contain at most 64 distinct names, each 1–64 ASCII letters/digits starting with a lowercase letter. Invalid types, names and duplicates still reject the package. Network declaration/origin checks remain mandatory.
 
@@ -437,9 +441,9 @@ These capabilities expose only the listed states and actions. They do not expose
 | Pet interaction status | None | `onPetStatus` |
 | Exact drag phases | None (only regions exposing the `move` host gesture) | `onDragGesture` |
 | Chat activity status | None | `onChatStatus` |
-| Predefined host actions | `hostActions` | `requestHostAction` |
-| Current instance placement, actor bounds, display work area, managed motion, and four-edge docking | `hostPlacement` | `placement.get/setBounds/moveTo/moveBy/animateBy/stopMotion/dock/undock` |
-| Multi-instance events | `instanceEvents` | `onInstanceEvent`, `sendInstanceEvent` |
+| Predefined host actions | `hostInteraction` | `requestHostAction` |
+| Current instance placement, actor bounds, display work area, managed motion, and four-edge docking | `hostInteraction` | `placement.get/setBounds/moveTo/moveBy/animateBy/stopMotion/dock/undock` |
+| Multi-instance events | `hostInteraction` | `onInstanceEvent`, `sendInstanceEvent` |
 
 - `onPetStatus` still receives only this instance's `idle | interacting`. Use `onDragGesture` for drag phases and pointer coordinates, and the permission-gated `placement` API for instance and work-area geometry.
 - `onDragGesture` reports only this instance's `move` host gestures. Move events include the current delta; `end.cancelled` distinguishes release from cancellation.
@@ -619,7 +623,7 @@ The `manifest.json` at the root of a user-imported folder:
   "width": 360,
   "height": 520,
   "storageScope": "resource",
-  "permissions": ["clipboardWrite"],
+  "permissions": ["clipboardAccess"],
   "preview": "preview.png",
   "presentation": {
     "viewport": { "preferredWidth": 360, "preferredHeight": 520, "minWidth": 320, "minHeight": 420, "maxWidth": 720, "maxHeight": 900, "resize": "both", "aspectRatio": "free" },
@@ -658,7 +662,7 @@ The unified Elya pet package `manifest.json` uses `appearance.type: "web-pet"` w
       "width": 360,
       "height": 520,
       "storageScope": "resource",
-      "permissions": ["clipboardWrite"],
+      "permissions": ["clipboardAccess"],
       "presentation": {
         "viewport": { "preferredWidth": 360, "preferredHeight": 520, "minWidth": 320, "minHeight": 420, "maxWidth": 720, "maxHeight": 900, "resize": "both", "aspectRatio": "free" },
         "visualScale": { "owner": "none", "default": 1, "min": 1, "max": 1, "gestures": [] }
@@ -690,7 +694,7 @@ For an existing APP update, read the bundled CLI help and validate the complete 
 
 ### Display input control
 
-Declare `displayInputControl` and obtain explicit user approval in resource details to use `window.elyaPet.displayInputs`; otherwise it is `undefined`. Permission is revocable. Core rechecks the resource declaration and grant before each operation.
+Declare `systemControl` and obtain explicit user approval in resource details to use `window.elyaPet.displayInputs`; otherwise it is `undefined`. Permission is revocable. Core rechecks the resource declaration and grant before each operation.
 
 - `displayInputs.list(): Promise<{monitors: Array<{id, name, currentInput: number|null, inputs: Array<{value, kind: 'displayport'|'hdmi', port: number}>, errorCode: string|null}>}>` reads this computer's monitor inputs. Ports must come from the monitor's actual MCCS capabilities; never guess or add ports. Uncontrollable monitors carry an explicit `errorCode` rather than masquerading as a successful empty result.
 - `displayInputs.set({monitorId, input}): Promise<{monitorId, requestedInput, commandSent: boolean}>` requests one discovered monitor input. Use an advertised `inputs[].value`. Core rereads that monitor's capabilities before switching. At most one switch per resource every two seconds.
@@ -700,12 +704,12 @@ Declare `displayInputControl` and obtain explicit user approval in resource deta
 
 ### Background keyboard feedback (Windows and macOS)
 
-Declare the required permissions in `appearance.webPet.permissions`, for example `["keyboardActivity", "keyboardW", "keyboardShift"]`. Each is off by default and is independently revocable in resource details. Feedback works without focus and with click-through enabled. It never consumes input. On macOS the first authorized subscription also requests system Input Monitoring permission. Denial, revocation or a disabled event tap returns `unavailable`. After changing access in System Settings → Privacy & Security → Input Monitoring, restart the app if prompted or unsubscribe and subscribe again. Option maps to `Alt`, Control to `Ctrl`. Command has no named grant. The W/A/S/D controls use physical US key positions. Media actions on the function row only report F1–F12 when macOS delivers a function key event. Secure input may suppress events.
+Declare `["keyboardInput"]` in `appearance.webPet.permissions` (or top-level `permissions` for a simple manifest). This category is off by default and authorizes the complete finite control-key set plus anonymous statistics together. Revoking it stops the subscription and clears all held states and statistics. Feedback works without focus and with click-through enabled. It never consumes input. On macOS the first authorized subscription also requests system Input Monitoring permission. Denial, revocation or a disabled event tap returns `unavailable`. After changing access in System Settings → Privacy & Security → Input Monitoring, restart the app if prompted or unsubscribe and subscribe again. Option maps to `Alt`, Control to `Ctrl`. Command is not a named control. The W/A/S/D controls use physical US key positions. Media actions on the function row only report F1–F12 when macOS delivers a function key event. Secure input may suppress events.
 
 Use `window.elyaPet.onKeyboard(frame => { /* render frame.held and frame.changes */ })` to register one callback, even before ready. Passing `null` unsubscribes. A new callback replaces the previous one. Use the following fields.
 
 - `status` is `active`, `reset` (including no grants) or `unavailable`. Clear all poses on either non-active status. Permission changes start a fresh session. Presses before subscription are not replayed.
-- Each control permission is `keyboard` plus one exact suffix from the list below. `changes` contains ordered `{key, down, durationMs}` edges, with zero duration on press and elapsed milliseconds on release. Repeats do not create extra edges. `held` lists simultaneous `{key, durationMs}` values for chords and long presses. Use the suffix as the key name.
-- Only `keyboardActivity` grants anonymous statistics for the whole keyboard. Otherwise `activity` is null. `count` counts press signals since subscription, including system repeats. `pressesLastSecond` uses a rolling second. `burstMs` spans first to latest press and resets after a second of inactivity. No text, arbitrary key codes or window identity are provided.
+- The named controls are listed below. `changes` contains ordered `{key, down, durationMs}` edges, with zero duration on press and elapsed milliseconds on release. Repeats do not create extra edges. `held` lists simultaneous `{key, durationMs}` values for chords and long presses.
+- Active frames include anonymous statistics for the whole keyboard. Reset and unavailable frames have `activity: null`. `count` counts press signals since subscription, including system repeats. `pressesLastSecond` uses a rolling second. `burstMs` spans first to latest press and resets after a second of inactivity. No text, arbitrary key codes or window identity are provided.
 
 `W` `A` `S` `D` `Left` `Right` `Up` `Down` `Space` `Shift` `Ctrl` `Alt` `Enter` `Esc` `Tab` `F1` `F2` `F3` `F4` `F5` `F6` `F7` `F8` `F9` `F10` `F11` `F12`

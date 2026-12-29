@@ -49,140 +49,24 @@
   ],
   "permissions": [
     {
-      "id": "clipboardWrite",
-      "defaultGranted": false
-    },
-    {
-      "id": "hostActions",
+      "id": "hostInteraction",
       "defaultGranted": true
     },
     {
-      "id": "hostPlacement",
+      "id": "keyboardInput",
       "defaultGranted": true
     },
     {
-      "id": "instanceEvents",
+      "id": "clipboardAccess",
       "defaultGranted": true
     },
     {
       "id": "networkAccess",
-      "defaultGranted": false
+      "defaultGranted": true
     },
     {
-      "id": "displayInputControl",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardActivity",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardW",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardA",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardS",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardD",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardLeft",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardRight",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardUp",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardDown",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardSpace",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardShift",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardCtrl",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardAlt",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardEnter",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardEsc",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardTab",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF1",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF2",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF3",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF4",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF5",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF6",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF7",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF8",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF9",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF10",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF11",
-      "defaultGranted": false
-    },
-    {
-      "id": "keyboardF12",
-      "defaultGranted": false
+      "id": "systemControl",
+      "defaultGranted": true
     }
   ],
   "errorCodes": [
@@ -555,11 +439,11 @@
       "signature": "(string) => Promise<void>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "写入系统剪贴板。需 manifest 声明 `clipboardWrite` 权限且用户批准后可用；未授权时 `clipboard` 为 `undefined`。单次文本不超过 10,000 字符。",
-        "en": "Writes to the system clipboard. Requires `clipboardWrite` permission declared in manifest and approved by user; `clipboard` is `undefined` when unauthorized. Max 10,000 characters per call."
+        "zh-CN": "写入系统剪贴板。manifest 声明的 `clipboardAccess` 默认开启；用户关闭后 `clipboard` 为 `undefined`。单次文本不超过 10,000 字符。",
+        "en": "Writes to the system clipboard. Declared `clipboardAccess` is enabled by default; `clipboard` is `undefined` when the user disables it. Max 10,000 characters per call."
       },
       "group": "clipboard",
-      "permission": "clipboardWrite"
+      "permission": "clipboardAccess"
     },
     {
       "path": "network.fetch",
@@ -643,99 +527,99 @@
       "signature": "(actionId: 'open-chat') => Promise<void>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "请求宿主执行预定义动作。需 manifest 声明 `hostActions` 权限且未被用户撤销。频率限制 5 秒/次，超时 10 秒。",
-        "en": "Requests a predefined host action. Requires `hostActions` permission. 5 second rate limit between accepted requests, 10 second timeout. See section 7.8."
+        "zh-CN": "请求宿主执行预定义动作。需 manifest 声明 `hostInteraction` 权限且未被用户撤销。频率限制 5 秒/次，超时 10 秒。",
+        "en": "Requests a predefined host action. Requires `hostInteraction` permission. 5 second rate limit between accepted requests, 10 second timeout. See section 7.8."
       },
       "group": "events",
-      "permission": "hostActions"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.get",
       "signature": "() => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "读取当前实例边界、所在显示器工作区、虚拟桌面边界和 Core 原生平台层计算的 `edgeDistances`；Windows 使用 Win32，macOS 使用 CoreGraphics/AppKit 桌面点。四向距离相对所选工作区计算，越过边缘后为负数。需 `hostPlacement` 权限。",
-        "en": "Reads this instance's bounds, display work area, virtual desktop bounds, and `edgeDistances` from the Core native platform port: Win32 on Windows, CoreGraphics/AppKit desktop points on macOS. Distances are relative to the selected work area and become negative beyond its edges. Requires `hostPlacement`."
+        "zh-CN": "读取当前实例边界、所在显示器工作区、虚拟桌面边界和 Core 原生平台层计算的 `edgeDistances`；Windows 使用 Win32，macOS 使用 CoreGraphics/AppKit 桌面点。四向距离相对所选工作区计算，越过边缘后为负数。需 `hostInteraction` 权限。",
+        "en": "Reads this instance's bounds, display work area, virtual desktop bounds, and `edgeDistances` from the Core native platform port: Win32 on Windows, CoreGraphics/AppKit desktop points on macOS. Distances are relative to the selected work area and become negative beyond its edges. Requires `hostInteraction`."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.setBounds",
       "signature": "(bounds:ElyaPetRectangle|null) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "选择视口内用于位置、边缘距离、裁剪和停靠的主体 CSS 矩形；移动仍作用于整个实例。矩形必须完全在当前视口内，null 恢复完整视口。连接重建或视口缩小至无法容纳主体时恢复完整视口；修改主体取消移动并清除停靠。需 hostPlacement。",
-        "en": "Selects a local CSS rectangle within the current viewport for position, edge distances, clamping and docking; movement still moves the entire instance. The rectangle must fit inside the viewport; null restores the full viewport. Reconnection or shrinking the viewport past the rectangle resets it to the full viewport. Bounds changes cancel motion and clear docking. Requires hostPlacement."
+        "zh-CN": "选择视口内用于位置、边缘距离、裁剪和停靠的主体 CSS 矩形；移动仍作用于整个实例。矩形必须完全在当前视口内，null 恢复完整视口。连接重建或视口缩小至无法容纳主体时恢复完整视口；修改主体取消移动并清除停靠。需 hostInteraction。",
+        "en": "Selects a local CSS rectangle within the current viewport for position, edge distances, clamping and docking; movement still moves the entire instance. The rectangle must fit inside the viewport; null restores the full viewport. Reconnection or shrinking the viewport past the rectangle resets it to the full viewport. Bounds changes cancel motion and clear docking. Requires hostInteraction."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.moveTo",
       "signature": "({x,y,boundary?:'work-area'|'none'}) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "设置所选主体矩形左上角的原生桌面坐标。boundary 默认 work-area，Core 按主体裁剪到目标显示器工作区；显式 none 保留越界目标。Windows 使用原生像素，macOS 使用桌面点。需 hostPlacement。",
-        "en": "Sets the selected placement rectangle's native desktop top-left coordinates. boundary defaults to work-area, which clamps the rectangle to the target display work area; explicit none retains targets outside that area. Windows uses native pixels and macOS uses desktop points. Requires hostPlacement."
+        "zh-CN": "设置所选主体矩形左上角的原生桌面坐标。boundary 默认 work-area，Core 按主体裁剪到目标显示器工作区；显式 none 保留越界目标。Windows 使用原生像素，macOS 使用桌面点。需 hostInteraction。",
+        "en": "Sets the selected placement rectangle's native desktop top-left coordinates. boundary defaults to work-area, which clamps the rectangle to the target display work area; explicit none retains targets outside that area. Windows uses native pixels and macOS uses desktop points. Requires hostInteraction."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.moveBy",
       "signature": "({x,y,boundary?:'work-area'|'none'}) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "按原生桌面增量移动整个实例。boundary 默认 work-area，显式 none 可越过工作区边缘；返回所选主体的实际位置。需 hostPlacement。",
-        "en": "Moves the entire instance by native desktop deltas. boundary defaults to work-area; explicit none permits crossing work-area edges. Returns the selected placement rectangle's effective state. Requires hostPlacement."
+        "zh-CN": "按原生桌面增量移动整个实例。boundary 默认 work-area，显式 none 可越过工作区边缘；返回所选主体的实际位置。需 hostInteraction。",
+        "en": "Moves the entire instance by native desktop deltas. boundary defaults to work-area; explicit none permits crossing work-area edges. Returns the selected placement rectangle's effective state. Requires hostInteraction."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.dock",
       "signature": "({edge:'left'|'right'|'top'|'bottom',visibleExtent:number,offset?:number}) => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "将所选主体停靠到当前工作区四边之一。visibleExtent 为原生单位的可见长度，左右按宽度、上下按高度裁剪；offset 为沿边缘方向的相对偏移并裁剪到工作区。返回实际 dock。需 hostPlacement。",
-        "en": "Docks the selected placement rectangle at any of the four current work-area edges. visibleExtent is a native visible length, clamped to width for side edges or height for top/bottom. offset is a relative tangent-axis delta clamped to the work area. Returns the effective dock. Requires hostPlacement."
+        "zh-CN": "将所选主体停靠到当前工作区四边之一。visibleExtent 为原生单位的可见长度，左右按宽度、上下按高度裁剪；offset 为沿边缘方向的相对偏移并裁剪到工作区。返回实际 dock。需 hostInteraction。",
+        "en": "Docks the selected placement rectangle at any of the four current work-area edges. visibleExtent is a native visible length, clamped to width for side edges or height for top/bottom. offset is a relative tangent-axis delta clamped to the work area. Returns the effective dock. Requires hostInteraction."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.undock",
       "signature": "() => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "将已停靠实例恢复到同一工作区内；未停靠时位置不变。需 `hostPlacement` 权限。",
-        "en": "Restores a docked instance fully inside the same work area. A non-docked instance is unchanged. Requires `hostPlacement`."
+        "zh-CN": "将已停靠实例恢复到同一工作区内；未停靠时位置不变。需 `hostInteraction` 权限。",
+        "en": "Restores a docked instance fully inside the same work area. A non-docked instance is unchanged. Requires `hostInteraction`."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.animateBy",
       "signature": "({x,y,duration,easing?:'linear'|'ease-in-out',boundary?:'work-area'|'none'}) => Promise<ElyaPetMotionResult>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "Core 解析目标后由宿主平滑移动，duration 16–30,000ms，boundary 默认 work-area，可显式 none。沿停靠边缘移动保留停靠，法向移动退出。结果含 motion=completed 或 cancelled；拖动、替换、停止、主体或呈现变化均取消，取消不代表到达目标。连接销毁停止移动并拒绝未完成请求。需 hostPlacement。",
-        "en": "The Host animates to the Core-resolved target for 16–30,000ms. boundary defaults to work-area; none explicitly permits crossing edges. Tangent-only motion preserves docking; normal-axis motion exits it. Results include motion=completed or cancelled. Dragging, replacement, stopping, bounds or presentation changes cancel motion; cancellation does not mean arrival. Disposing the connection stops motion and rejects pending requests. Requires hostPlacement."
+        "zh-CN": "Core 解析目标后由宿主平滑移动，duration 16–30,000ms，boundary 默认 work-area，可显式 none。沿停靠边缘移动保留停靠，法向移动退出。结果含 motion=completed 或 cancelled；拖动、替换、停止、主体或呈现变化均取消，取消不代表到达目标。连接销毁停止移动并拒绝未完成请求。需 hostInteraction。",
+        "en": "The Host animates to the Core-resolved target for 16–30,000ms. boundary defaults to work-area; none explicitly permits crossing edges. Tangent-only motion preserves docking; normal-axis motion exits it. Results include motion=completed or cancelled. Dragging, replacement, stopping, bounds or presentation changes cancel motion; cancellation does not mean arrival. Disposing the connection stops motion and rejects pending requests. Requires hostInteraction."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "placement.stopMotion",
       "signature": "() => Promise<ElyaPetPlacementState>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "停止当前宿主托管移动并返回实际位置。需 `hostPlacement` 权限。",
-        "en": "Stops the currently Host-managed motion and returns the effective position. Requires `hostPlacement`."
+        "zh-CN": "停止当前宿主托管移动并返回实际位置。需 `hostInteraction` 权限。",
+        "en": "Stops the currently Host-managed motion and returns the effective position. Requires `hostInteraction`."
       },
       "group": "placement",
-      "permission": "hostPlacement"
+      "permission": "hostInteraction"
     },
     {
       "path": "onInstanceEvent",
@@ -743,21 +627,21 @@
       "beforeReady": true,
       "description": {
         "zh-CN": "注册多实例事件回调。未注册回调时事件丢弃，不缓存。传 null 取消注册。",
-        "en": "Registers a multi-instance event callback. Not cached; events are dropped when no callback is registered. Requires `instanceEvents` permission for delivery. Pass null to unregister. See section 7.8."
+        "en": "Registers a multi-instance event callback. Not cached; events are dropped when no callback is registered. Requires `hostInteraction` permission for delivery. Pass null to unregister. See section 7.8."
       },
       "group": "events",
-      "permission": "instanceEvents"
+      "permission": "hostInteraction"
     },
     {
       "path": "sendInstanceEvent",
       "signature": "(eventType: string, payload: unknown) => Promise<void>",
       "beforeReady": false,
       "description": {
-        "zh-CN": "向同一 Mini APP 的其他实例广播事件。需 manifest 声明 `instanceEvents` 权限。eventType 1–100 字符，JSON payload 单条最大 256 KB；每个发送实例每分钟最多 120 条且累计不超过 4 MB，超时 10 秒。",
-        "en": "Broadcasts an event to other instances of the same Mini APP. Requires `instanceEvents` permission. `eventType` 1–100 characters; JSON payload max 256 KB; each sender is limited to 120 events and 4 MB total per minute; 10 second timeout. See section 7.8."
+        "zh-CN": "向同一 Mini APP 的其他实例广播事件。需 manifest 声明 `hostInteraction` 权限。eventType 1–100 字符，JSON payload 单条最大 256 KB；每个发送实例每分钟最多 120 条且累计不超过 4 MB，超时 10 秒。",
+        "en": "Broadcasts an event to other instances of the same Mini APP. Requires `hostInteraction` permission. `eventType` 1–100 characters; JSON payload max 256 KB; each sender is limited to 120 events and 4 MB total per minute; 10 second timeout. See section 7.8."
       },
       "group": "events",
-      "permission": "instanceEvents"
+      "permission": "hostInteraction"
     },
     {
       "path": "protocol",
@@ -806,18 +690,18 @@
     {
       "path": "displayInputs.list",
       "group": "displayInputs",
-      "permission": "displayInputControl",
+      "permission": "systemControl",
       "beforeReady": false,
       "signature": "() => Promise<{ monitors: readonly ElyaDisplayInputMonitor[] }>",
       "description": {
         "zh-CN": "读取系统报告的显示器和实际输入源。需用户授权，硬件支持由结果确定。",
-        "en": "Read system-reported monitors and actual input sources. Requires user permission; hardware support is determined by the result."
+        "en": "Read system-reported monitors and actual input sources. Requires the declared systemControl category to remain enabled; hardware support is determined by the result."
       }
     },
     {
       "path": "displayInputs.set",
       "group": "displayInputs",
-      "permission": "displayInputControl",
+      "permission": "systemControl",
       "beforeReady": false,
       "signature": "({monitorId: string, input: number}) => Promise<ElyaDisplayInputSwitchResult>",
       "description": {
@@ -828,12 +712,12 @@
     {
       "path": "onKeyboard",
       "group": "events",
-      "permission": null,
+      "permission": "keyboardInput",
       "beforeReady": true,
       "signature": "(callback: ((frame: ElyaKeyboardFrame) => void) | null) => void",
       "description": {
-        "zh-CN": "订阅 Windows 和 macOS 全局按键反馈。仅发送用户批准的控制键和统计，传 null 取消。",
-        "en": "Subscribe to background keyboard feedback on Windows and macOS. Only approved controls and statistics are delivered. Pass null to unsubscribe."
+        "zh-CN": "订阅 Windows 和 macOS 全局按键反馈。统一需要 keyboardInput 授权，提供有限控制键与匿名统计；不提供输入文本。传 null 取消。",
+        "en": "Subscribe to background keyboard feedback on Windows and macOS. The keyboardInput category authorizes the finite control-key set and anonymous statistics together; typed text is never exposed. Pass null to unsubscribe."
       }
     }
   ]

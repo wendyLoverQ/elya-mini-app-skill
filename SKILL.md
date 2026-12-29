@@ -7,9 +7,9 @@ description: Build or adapt Elya Mini Apps using public runtime, manifest, inter
 
 Build a complete Mini App that can be imported into Elya. It may be a character, desktop utility, timer, game, player, or another browser program. Adapt existing projects when appropriate. Choose an implementation from the user's product requirements; do not force a website template or ask the user to select framework terminology.
 
-For background keyboard reactions on Windows and macOS (requires Input Monitoring on Mac), use `onKeyboard` with explicit per-control grants or anonymous activity statistics. Follow the runtime contract for revocation and reset behavior.
+For background keyboard reactions on Windows and macOS (requires Input Monitoring on Mac), declare the `keyboardInput` category and use `onKeyboard`. One grant covers the finite control-key set and anonymous activity statistics; typed text is not exposed. Permissions are granted by category, never by individual key or API method. Follow the runtime contract for revocation and reset behavior.
 
-Leave trajectory and teleport effects to the host. Mark movable regions with the existing move gesture, keep interactive controls separate, and set placement bounds around the visible subject. See the runtime contract for Shift-drag and right-click behavior.
+Leave trajectory and teleport effects to the host. Mark movable regions with the existing move gesture, keep interactive controls separate, and set placement bounds around the visible subject. Core owns random display selection. A macOS cross-display teleport disposes the source runtime before mounting the same pet on the destination; restore saved state on each runtime start and do not rely on unsaved memory or asynchronous disposal work surviving the handoff. Windows and single-display teleports retain the runtime. A skin-level entrance/exit animation setting is disabled by default and controls normal mount, hide, deactivate and skin replacement; do not add a second app-side effect. See the runtime contract for Shift-drag, right-click and teleport behavior.
 
 ## Read the current contracts
 
@@ -73,9 +73,9 @@ For placement failures, inspect the stable `error.code`. `WEB_PET_PLACEMENT_INVA
 
 Before restricted calls, await `whenReady()`, inspect `permissions`, and handle revocation. Explicitly handle denial, connection replacement, timeouts, rate limits, and unsupported hardware. Do not mask failures with automatic retries.
 
-Installing or subscribing to a resource does not require local grants. Syntactically valid declarations for unsupported capabilities are retained, shown disabled, and never granted or exposed as executable APIs. Keep the manifest declaration, consult the supported `protocol.permissions` catalog, and explicitly disable the affected feature; do not fake success or silently switch controls. Declare at most 64 distinct names, each 1–64 ASCII letters/digits starting with a lowercase letter.
+Importing or subscribing enables every declared, supported permission category by default, without authorization popups. Users can disable or re-enable categories in resource details; an explicit stored denial is preserved. Operating-system access requirements remain separate. Syntactically valid declarations for unsupported capabilities are retained, shown disabled, and never granted or exposed as executable APIs. Keep the manifest declaration, consult the supported `protocol.permissions` catalog, and explicitly disable the affected feature; do not fake success or silently switch controls. Declare at most 64 distinct names, each 1–64 ASCII letters/digits starting with a lowercase letter.
 
-Revoking `hostPlacement` cancels outstanding host motion and clears transient placement selections before notifying the resource. Stop dependent actions when permission is lost; reapply any selected actor bounds after a new grant.
+Revoking `hostInteraction` cancels outstanding host motion and clears transient placement selections before notifying the resource. Stop dependent actions when permission is lost; reapply any selected actor bounds after a new grant.
 
 Declare `networkAccess` and an HTTPS origin allowlist; use `network.fetch`. Request binary images with `responseType: "blob"` and use the returned `blob`. Do not request unlisted origins, private networks, or host files. Display input control must use reported IDs and ports; `commandSent` does not prove that the displayed image changed.
 
