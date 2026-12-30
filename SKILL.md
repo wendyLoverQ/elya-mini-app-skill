@@ -15,6 +15,8 @@ Leave trajectory and teleport effects to the host. Mark movable regions with the
 
 Use `desktop.importFiles` for native files the user drops or selects, and `desktop.call('files.drag', {ids})` from file-card dragstart for OS drag-out. Both require `systemControl` and accept at most 64 files. Never submit filesystem paths or imitate successful file transfers; read the runtime contract for native File handling, handle quotas and cancellation.
 
+Put file drop targets inside declared interaction regions and expand or highlight them on `dragenter`/`dragover`. OS file drags do not provide ordinary pointer movement; the host maintains native hit testing for both primary pets and auxiliary surfaces. Apps still own drop acceptance and shelf contents.
+
 Read the references relevant to the task instead of guessing from other pet systems or older protocols:
 
 - [Runtime contract](references/runtime-protocol.en.md): public APIs, permissions, interaction, presentation, storage, and errors.
