@@ -85,6 +85,8 @@ Use `schedule.*` for reminders that outlive the panel and `activity.configure/hi
 
 Use `session.get/request` for account information and finite system-session actions. The host owns confirmation, rate limits and cancellation. Inspect per-action availability and OS requirements; acceptance is not completion. Never retry a session action automatically or substitute simulated keyboard shortcuts for unavailable platform controls.
 
+Use `desktop.subscribe('audio.spectrum', ...)` for live system-output waveforms and spectra, never decorative animation presented as measured audio. The shared capture requires `systemControl` plus macOS System Audio Recording access. Clear stale frames after 250 ms and release subscriptions when unused. Transparent video conversion uses `hap` (HAP Alpha MOV) or `webm` (VP9 Alpha); it preserves input alpha rather than removing backgrounds. Read the runtime reference for dimensions, CRF, quotas and cancellation.
+
 Read application icons with `apps.icon` and media artwork with `media.artwork`, using catalog/session identities. Images are bounded PNG results and are deliberately separate from frequent snapshots. Media artwork requests include the current metadata revision; Spotify source URLs still require declared network origins and `network.fetch`, never direct remote image loading or unrestricted host downloads.
 
 Before restricted calls, await `whenReady()`, inspect `permissions`, and handle revocation. Explicitly handle denial, connection replacement, timeouts, rate limits, and unsupported hardware. Do not mask failures with automatic retries.

@@ -137,6 +137,7 @@ export interface ElyaDesktopOperations {
   'media.artwork': { input: { id: string; revision: string }; output: { image: ElyaDesktopImage | null; sourceUrl: string | null } | null }
   'media.control': { input: { id: string; action: 'play' | 'pause' | 'toggle' | 'next' | 'previous' | 'stop' } | { id: string; action: 'seek'; positionMs: number }; output: { accepted: boolean } }
   'audio.get': { input: Record<string, never>; output: ElyaDesktopAudio }
+  'audio.spectrum': { input: never; output: never }
   'audio.setDevice': { input: { id: string; volume?: number; muted?: boolean }; output: { applied: boolean } }
   'audio.setSession': { input: { deviceId: string; id: string; volume?: number; muted?: boolean }; output: { applied: boolean } }
   'notifications.list': { input: { app: string; offset: number; limit: number }; output: { items: ElyaDesktopNotification[]; total: number; hasMore: boolean } }
@@ -287,7 +288,7 @@ export interface ElyaDesktopFile {
   modifiedAt: string | null
 }
 
-export type ElyaDesktopConversionFormat = 'png' | 'jpg' | 'tiff' | 'bmp' | 'images-pdf' | 'mp3' | 'm4a' | 'wav' | 'flac' | 'mp4' | 'pdf-text' | 'pdf-images' | 'pdf' | 'docx' | 'txt' | 'rtf' | 'xlsx' | 'csv' | 'pptx'
+export type ElyaDesktopConversionFormat = 'png' | 'jpg' | 'tiff' | 'bmp' | 'images-pdf' | 'mp3' | 'm4a' | 'wav' | 'flac' | 'mp4' | 'hap' | 'webm' | 'pdf-text' | 'pdf-images' | 'pdf' | 'docx' | 'txt' | 'rtf' | 'xlsx' | 'csv' | 'pptx'
 
 export interface ElyaDesktopConversionOptions { videoCrf?: number; maxWidth?: number }
 
@@ -345,11 +346,23 @@ export interface ElyaDesktopTopics {
   'processes.changed': { revision: number; count: number }
   'media.get': ElyaDesktopMedia
   'audio.get': ElyaDesktopAudio
+  'audio.spectrum': ElyaDesktopAudioSpectrum
   'notifications.events': ElyaDesktopNotificationEvent
   'clipboard.get': ElyaDesktopClipboard
   'activity.get': ElyaDesktopActivity
   'schedule.changed': { revision: number }
   'conversion.changed': { revision: number }
+}
+
+export interface ElyaDesktopAudioSpectrum {
+  sampleRate: number
+  fftSize: number
+  frequencyRaw: number[]
+  waveformRaw: number[]
+  leftFrequencyRaw: number[]
+  rightFrequencyRaw: number[]
+  leftRms: number
+  rightRms: number
 }
 
 export interface ElyaDesktopUpdate<T> {
